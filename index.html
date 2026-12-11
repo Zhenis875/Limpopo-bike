@@ -1,0 +1,1787 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LIMPOPO Подбор размера</title>
+<meta name="description" content="Подбор размера велосипеда по росту и длине шага: Giant, Cannondale, Cube, Author. Шоссе, гравел, горные и детские велосипеды.">
+<meta name="theme-color" content="#08090a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Unbounded:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* Композиция: полноэкранный кинематографичный герой, дальше узкая редакционная колонка.
+   Графит с тонкими линиями вместо карточек. Единственный цвет, который «кричит», это спектр логотипа:
+   он есть только в логотипе, в цвете категорий и в тонких индикаторах. */
+:root {
+  --ink: #08090a;
+  --coal: #0d0f11;
+  --graphite: #15181b;
+  --steel: #22262a;
+  --slate: #3b4147;
+  --mist: #9aa1a8;
+  --bone: #ecebe7;
+  --line: rgba(236, 235, 231, .12);
+  --line-strong: rgba(236, 235, 231, .26);
+  --c-red: #ff4b3e; --c-orange: #ff8a2b; --c-yellow: #ffd23f; --c-lime: #a8d63b;
+  --c-green: #22a35a; --c-blue: #3b95f0; --c-purple: #8c52ff;
+  --ok: #86d99a; --warn: #ffcf5c; --bad: #ff8576;
+  --f-display: 'Unbounded', 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
+  --f-text: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --ease: cubic-bezier(.2, .7, .1, 1);
+  --gutter-l: max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: var(--ink); }
+body {
+  margin: 0; background: var(--ink); color: var(--bone);
+  font: 400 1rem/1.6 var(--f-text); overflow-x: clip;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+img, svg, canvas { max-width: 100%; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; text-align: inherit; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--bone); outline-offset: 3px; }
+::selection { background: var(--bone); color: var(--ink); }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.wrap { width: 100%; max-width: 1400px; margin-inline: auto; padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
+
+.eyebrow { font: 500 .72rem/1.4 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--mist); }
+.h2 { font: 300 clamp(1.6rem, 4.4vw, 3.1rem)/1.08 var(--f-display); letter-spacing: -.01em; text-wrap: balance; text-transform: uppercase; }
+.h2 b { font-weight: 600; }
+.lead { color: var(--mist); max-width: 62ch; font-size: 1.02rem; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* ---------- шапка ---------- */
+.top {
+  position: fixed; inset: 0 0 auto 0; z-index: 60;
+  padding-top: env(safe-area-inset-top, 0px);
+  border-bottom: 1px solid transparent;
+  transition: background .5s var(--ease), border-color .5s var(--ease), backdrop-filter .5s;
+}
+.top.is-solid { background: rgba(8, 9, 10, .8); border-color: var(--line); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 64px; }
+.brandmark { display: block; line-height: 0; border-radius: 2px; }
+.logo { display: block; height: 28px; width: auto; overflow: visible; }
+.logo-mono { --l1: var(--bone); --l2: var(--bone); --l3: var(--bone); --l4: var(--bone); --l5: var(--bone); --l6: var(--bone); --l7: var(--bone); }
+.nav { display: flex; gap: clamp(1rem, 3vw, 2.2rem); }
+.nav a { font: 500 .72rem/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; text-decoration: none; color: var(--mist); padding: .6rem 0; position: relative; transition: color .3s; }
+.nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: .25rem; height: 1px; background: var(--bone); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease); }
+.nav a:hover { color: var(--bone); }
+.nav a:hover::after { transform: scaleX(1); }
+
+/* ---------- герой ---------- */
+.hero {
+  --ground: 74px; --bikew: clamp(300px, 50vw, 820px); --bikeh: calc(var(--bikew) * .6);
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: clamp(640px, 92svh, 900px);
+  display: flex; flex-direction: column; justify-content: flex-start;
+  background: var(--ink);
+}
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -4; display: block; }
+.hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -3; opacity: 0; transition: opacity 1.6s var(--ease); }
+.hero-video.is-on { opacity: .55; }
+.hero-shade {
+  position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 70% 62%, transparent 30%, rgba(8, 9, 10, .72) 100%),
+    linear-gradient(180deg, rgba(8, 9, 10, .55) 0%, transparent 26%, transparent 70%, rgba(8, 9, 10, .35) 100%);
+}
+.grain { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .07; mix-blend-mode: screen; }
+.hero-bike { position: absolute; right: max(2%, env(safe-area-inset-right, 0px)); bottom: var(--ground); width: var(--bikew); z-index: -1; line-height: 0; }
+.hero-bike .bike { width: 100%; height: auto; display: block; }
+.hero-copy { padding-top: clamp(104px, 17vh, 190px); padding-bottom: calc(var(--ground) + 2.6rem); display: flex; flex-direction: column; gap: 1.4rem; align-items: flex-start; }
+.h1 { font: 300 clamp(1.7rem, 9.4vw, 4.5rem)/1.06 var(--f-display); text-transform: uppercase; letter-spacing: -.015em; max-width: 18em; }
+.h1 span.l { display: block; }
+.h1 .l1 { color: #aab0b6; }
+.h1 .l2 { font-weight: 600; color: var(--bone); }
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.w > i { display: inline-block; font-style: normal; animation: wordUp 1.1s var(--ease) both; animation-delay: calc(var(--i) * 70ms + 150ms); }
+@keyframes wordUp { from { transform: translateY(105%); } to { transform: none; } }
+.lede { max-width: 34rem; color: #c3c7cb; font-size: clamp(1rem, 1.7vw, 1.18rem); animation: fadeUp 1.2s var(--ease) .75s both; }
+.hero .eyebrow { animation: fadeUp 1s var(--ease) .05s both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+.cta {
+  position: relative; display: inline-flex; align-items: center; gap: 1.1rem; overflow: hidden;
+  padding: 1.05rem 1.1rem 1.05rem 1.7rem; background: var(--bone); color: var(--ink);
+  font: 600 .8rem/1 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; text-decoration: none;
+  border-radius: 2px; animation: fadeUp 1.2s var(--ease) .95s both; isolation: isolate;
+}
+.cta::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .95) 50%, transparent 70%); transform: translateX(-120%); animation: sweep 3.6s ease-in-out 2s infinite; }
+@keyframes sweep { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+.cta-ico { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--ink); color: var(--bone); transition: transform .5s var(--ease); }
+.cta-ico svg { width: 14px; height: 14px; animation: nudge 1.8s var(--ease) infinite; }
+@keyframes nudge { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
+.cta:hover .cta-ico { transform: scale(1.12); }
+.cta:hover { background: #fff; }
+
+/* ---------- велосипедная графика ---------- */
+.bike { --bk: var(--bone); }
+.bike * { vector-effect: non-scaling-stroke; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.bk-frame { stroke: var(--bk); stroke-width: 2.4px; }
+.bk-head { stroke-width: 3.2px; }
+.bk-bars { stroke: var(--bk); stroke-width: 2.2px; }
+.bk-saddle { stroke: var(--bk); stroke-width: 3.2px; }
+.bk-fork-s { stroke: var(--bk); stroke-width: 4.4px; }
+.bk-tire { stroke: var(--bk); stroke-width: 2.6px; }
+.bk-rim { stroke: var(--bk); stroke-width: 1px; opacity: .55; }
+.bk-spoke { stroke: var(--bk); stroke-width: .8px; opacity: .45; }
+.bk-thin { stroke: var(--bk); stroke-width: 1px; opacity: .5; }
+.bk-hub { stroke: var(--bk); stroke-width: 1.4px; fill: var(--bk) !important; }
+.bk-spin { transform-box: fill-box; transform-origin: center; }
+.bk-spin.is-spin { animation: spin 2.6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.hero-bike .bike { --bk: rgba(236, 235, 231, .82); filter: drop-shadow(0 0 18px rgba(236, 235, 231, .12)); }
+
+/* ---------- блок подбора ---------- */
+.finder { position: relative; background: var(--coal); border-top: 1px solid var(--line); padding-block: clamp(3.5rem, 8vw, 7rem); scroll-margin-top: 0; }
+.finder-head { display: grid; gap: .9rem; margin-bottom: clamp(1.8rem, 4vw, 3rem); }
+.rail { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); margin-bottom: clamp(2rem, 5vw, 3.6rem); position: relative; }
+.rail li { position: relative; }
+.rail button { display: grid; gap: .25rem; width: 100%; padding: .95rem .8rem 0 0; color: var(--mist); transition: color .3s; min-height: 5rem; align-content: start; }
+.rail button:disabled { cursor: default; opacity: .5; }
+.rail li.cur button:disabled { opacity: 1; }
+.rail .n { font: 500 .7rem/1 var(--f-mono); letter-spacing: .14em; }
+.rail .t { font: 500 .85rem/1.2 var(--f-text); color: inherit; }
+.rail .v { font: 500 .78rem/1.3 var(--f-mono); color: var(--bone); min-height: 1.2em; overflow-wrap: anywhere; }
+.rail li::before { content: ""; position: absolute; left: 0; top: -1px; height: 2px; width: 100%; background: var(--bone); transform: scaleX(0); transform-origin: left; transition: transform .7s var(--ease); }
+.rail li.done::before, .rail li.cur::before { transform: scaleX(1); }
+.rail li.cur button { color: var(--bone); }
+.rail li.done button:not(:disabled):hover .t { text-decoration: underline; text-underline-offset: 3px; }
+
+.step { animation: stepIn .8s var(--ease) both; }
+@keyframes stepIn { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+.step-head { display: grid; gap: .8rem; margin-bottom: clamp(1.4rem, 3vw, 2.4rem); max-width: 46rem; }
+.step-head h3 { font: 300 clamp(1.35rem, 3.2vw, 2.1rem)/1.15 var(--f-display); text-transform: uppercase; text-wrap: balance; outline: none; }
+.back { display: inline-flex; align-items: center; gap: .6rem; margin-bottom: 1.4rem; font: 500 .72rem/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mist); padding: .5rem 0; transition: color .3s; }
+.back:hover { color: var(--bone); }
+.back svg { width: 14px; height: 14px; transition: transform .4s var(--ease); }
+.back:hover svg { transform: translateX(-4px); }
+
+/* категории */
+.cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.cat { --hue: var(--c-blue); position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: clamp(320px, 38vw, 470px); background: var(--graphite); overflow: hidden; isolation: isolate; padding: 1.3rem; transition: background .6s var(--ease); }
+.cat[data-hue="lime"] { --hue: var(--c-lime); } .cat[data-hue="orange"] { --hue: var(--c-orange); } .cat[data-hue="purple"] { --hue: var(--c-purple); } .cat[data-hue="blue"] { --hue: var(--c-blue); }
+.cat { --gnd: 7.8rem; }
+.cat-art { position: absolute; inset: 0; z-index: -1; }
+.cat-art::before { content: ""; position: absolute; inset: 0; background: radial-gradient(80% 60% at 50% 58%, color-mix(in srgb, var(--hue) 20%, transparent), transparent 70%); opacity: .55; transition: opacity .7s var(--ease), transform 1.2s var(--ease); }
+.cat-art::after { content: ""; position: absolute; left: 0; right: 0; bottom: var(--gnd); height: 1px; background: linear-gradient(90deg, transparent, var(--line-strong), transparent); }
+.cat-art .bike { --bk: rgba(236, 235, 231, .55); position: absolute; left: -12%; width: 124%; bottom: var(--gnd); height: calc(100% - var(--gnd) - 3.4rem); transition: transform 1.2s var(--ease); }
+.cat:hover .cat-art .bike, .cat:focus-visible .cat-art .bike { transform: translateX(3%) scale(1.04); --bk: var(--hue); }
+.cat:hover .cat-art::before, .cat:focus-visible .cat-art::before { opacity: 1; transform: scale(1.1); }
+.cat:hover .bk-spin, .cat:focus-visible .bk-spin { animation: spin 1.6s linear infinite; }
+.cat-top { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+.cat-tag { font: 500 .68rem/1.4 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mist); }
+.cat-arrow { width: 2.3rem; height: 2.3rem; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; flex: none; transition: background .4s, color .4s, transform .5s var(--ease), border-color .4s; }
+.cat-arrow svg { width: 13px; height: 13px; }
+.cat:hover .cat-arrow, .cat:focus-visible .cat-arrow { background: var(--bone); color: var(--ink); transform: rotate(-45deg); border-color: var(--bone); }
+.cat-meta { display: grid; gap: .55rem; }
+.cat-name { font: 600 clamp(1.5rem, 2.6vw, 2.15rem)/1 var(--f-display); text-transform: uppercase; letter-spacing: -.01em; }
+.cat-desc { color: #b4b9be; font-size: .92rem; line-height: 1.45; max-width: 22ch; }
+.cat-line { height: 2px; width: 2.4rem; background: var(--hue); transition: width .7s var(--ease); }
+.cat:hover .cat-line, .cat:focus-visible .cat-line { width: 100%; }
+
+/* бренды */
+.brands { border-top: 1px solid var(--line); }
+.brand-row { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto; align-items: center; gap: clamp(.8rem, 3vw, 2.5rem); width: 100%; padding: clamp(1.2rem, 2.6vw, 2rem) 0; border-bottom: 1px solid var(--line); position: relative; isolation: isolate; transition: padding .6s var(--ease); }
+.brand-row::before { content: ""; position: absolute; inset: 0 calc(-1 * var(--gutter-r)) 0 calc(-1 * var(--gutter-l)); background: var(--graphite); z-index: -1; opacity: 0; transition: opacity .5s var(--ease); }
+.brand-row:hover::before, .brand-row:focus-visible::before { opacity: 1; }
+.brand-row:hover, .brand-row:focus-visible { padding-left: clamp(.6rem, 1.6vw, 1.4rem); }
+.brand-name { font: 300 clamp(1.6rem, 5vw, 3.6rem)/1 var(--f-display); overflow-wrap: anywhere; text-transform: uppercase; letter-spacing: -.02em; }
+.brand-info { display: grid; gap: .55rem; justify-items: start; min-width: 0; }
+.brand-models { font: 400 .9rem/1.4 var(--f-text); color: var(--mist); }
+.badge { display: inline-flex; align-items: center; gap: .5rem; font: 500 .66rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; padding: .45rem .6rem; border: 1px solid var(--line-strong); border-radius: 2px; color: var(--bone); white-space: nowrap; }
+.badge::before { content: ""; width: .45rem; height: .45rem; border-radius: 50%; background: var(--ok); }
+.badge.dealer::before { background: var(--c-blue); }
+.badge.approx { color: var(--warn); border-color: rgba(255, 207, 92, .4); }
+.badge.approx::before { background: var(--warn); }
+.brand-go { width: 2.6rem; height: 2.6rem; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; transition: background .4s, color .4s, transform .5s var(--ease); }
+.brand-go svg { width: 14px; height: 14px; }
+.brand-row:hover .brand-go, .brand-row:focus-visible .brand-go { background: var(--bone); color: var(--ink); transform: translateX(4px); }
+
+/* замеры */
+.measure { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+.fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.6rem, 3vw, 2.4rem); }
+.field { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+.field label, .field .lab { display: flex; justify-content: space-between; gap: 1rem; font: 500 .72rem/1.3 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mist); }
+.field .opt { color: var(--slate); }
+.num { position: relative; display: flex; align-items: center; gap: .6rem; padding-bottom: .4rem; border-bottom: 1px solid var(--line-strong); }
+.num::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; background: var(--bone); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease); }
+.num:focus-within::after { transform: scaleX(1); }
+.num.err { border-color: var(--bad); }
+.num input { flex: 1 1 auto; min-width: 0; width: 100%; background: transparent; border: 0; outline: none; font: 300 clamp(2.6rem, 8vw, 4.6rem)/1.1 var(--f-display); letter-spacing: -.02em; color: var(--bone); -moz-appearance: textfield; appearance: textfield; padding: 0; }
+.num.sm input { font-size: clamp(1.8rem, 5vw, 2.8rem); }
+.num input::-webkit-outer-spin-button, .num input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.num input::placeholder { color: var(--slate); }
+.unit { font: 500 .9rem/1 var(--f-mono); color: var(--mist); letter-spacing: .1em; align-self: flex-end; padding-bottom: .9rem; }
+.stepper { display: flex; gap: .4rem; margin-left: auto; flex: none; }
+.stepper button { width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; font: 400 1.2rem/1 var(--f-text); transition: background .3s, color .3s; }
+.stepper button:hover { background: var(--bone); color: var(--ink); }
+.hint { color: var(--mist); font-size: .85rem; min-height: 1.4em; }
+.msg { color: var(--bad); font-size: .88rem; min-height: 1.3em; }
+.msg.soft { color: var(--warn); }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 1.6rem; background: transparent; margin: 0; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 2px; background: var(--line-strong); }
+input[type=range]::-moz-range-track { height: 2px; background: var(--line-strong); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -8px; border-radius: 50%; background: var(--bone); border: 0; transition: transform .3s var(--ease); }
+input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--bone); border: 0; }
+input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.25); }
+.seg { display: flex; flex-wrap: wrap; gap: 1px; background: var(--line); border: 1px solid var(--line); width: fit-content; max-width: 100%; }
+.seg button { padding: .75rem 1.1rem; background: var(--graphite); font: 500 .8rem/1.2 var(--f-text); color: var(--mist); transition: background .3s, color .3s; }
+.seg button[aria-pressed="true"] { background: var(--bone); color: var(--ink); }
+.go { display: inline-flex; align-items: center; justify-content: center; gap: 1rem; padding: 1.1rem 1.7rem; background: var(--bone); color: var(--ink); font: 600 .8rem/1 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; border-radius: 2px; transition: background .3s, transform .4s var(--ease); width: fit-content; }
+.go:hover { background: #fff; transform: translateY(-2px); }
+.go svg { width: 14px; height: 14px; }
+.ghost { display: inline-flex; align-items: center; gap: .7rem; padding: 1rem 1.4rem; border: 1px solid var(--line-strong); font: 500 .76rem/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; border-radius: 2px; transition: background .3s, color .3s, border-color .3s; }
+.ghost:hover { background: var(--bone); color: var(--ink); border-color: var(--bone); }
+
+.helps { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.help { background: var(--graphite); padding: 1.3rem 1.3rem 1.4rem; display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); gap: 1.1rem; }
+.help svg { width: 100%; height: auto; color: var(--bone); }
+.help h4 { font: 500 .78rem/1.3 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; margin-bottom: .6rem; }
+.help ol { display: grid; gap: .45rem; counter-reset: s; color: #c0c4c8; font-size: .9rem; line-height: 1.45; }
+.help li { counter-increment: s; padding-left: 1.6rem; position: relative; }
+.help li::before { content: counter(s); position: absolute; left: 0; top: .05rem; font: 500 .68rem/1.6 var(--f-mono); color: var(--mist); width: 1.1rem; height: 1.1rem; border: 1px solid var(--line-strong); border-radius: 50%; display: grid; place-items: center; line-height: 1; }
+.fig-line { stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.fig-dash { stroke: var(--c-orange); stroke-width: 1.4; stroke-dasharray: 3 3; fill: none; }
+
+/* загрузка */
+.loader { min-height: 46vh; display: grid; place-content: center; justify-items: center; gap: 1.6rem; text-align: center; }
+.ld-wheel { width: 84px; height: 84px; color: var(--bone); animation: spin 1.4s linear infinite; }
+.ld-bar { width: min(320px, 70vw); height: 2px; background: var(--line); position: relative; overflow: hidden; }
+.ld-bar i { position: absolute; inset: 0; background: linear-gradient(90deg, var(--c-red), var(--c-orange), var(--c-yellow), var(--c-lime), var(--c-green), var(--c-blue), var(--c-purple)); transform: scaleX(0); transform-origin: left; animation: fill 1.5s var(--ease) forwards; }
+@keyframes fill { to { transform: scaleX(1); } }
+.ld-text { font: 500 .78rem/1.4 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mist); min-height: 1.4em; }
+
+/* результат */
+.res { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2rem, 5vw, 3.6rem); }
+.res > *, .col > *, .fields > *, .field > * { min-width: 0; }
+.res-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.4rem, 4vw, 4rem); align-items: end; border-bottom: 1px solid var(--line); padding-bottom: clamp(1.6rem, 4vw, 3rem); }
+.res-kicker { display: flex; flex-wrap: wrap; gap: .7rem 1rem; align-items: center; margin-bottom: 1rem; }
+.res-title { font: 300 clamp(1.25rem, 3.4vw, 2.2rem)/1.12 var(--f-display); text-transform: uppercase; text-wrap: balance; }
+.res-title b { font-weight: 600; display: block; }
+.res-size { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.big { font: 600 clamp(5.4rem, 21vw, 12.5rem)/.85 var(--f-display); letter-spacing: -.04em; display: inline-flex; overflow: hidden; padding-bottom: .06em; }
+.big span { display: inline-block; animation: wordUp 1.2s var(--ease) both; animation-delay: calc(var(--i) * 90ms + 80ms); }
+.big-sub { display: grid; gap: .3rem; font: 500 .78rem/1.4 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mist); }
+.big-sub b { color: var(--bone); font-weight: 500; }
+.callout { border: 1px solid var(--line-strong); padding: 1.1rem 1.3rem; display: grid; gap: .5rem; background: var(--graphite); }
+.callout.warn { border-color: rgba(255, 207, 92, .45); }
+.callout h4 { font: 500 .74rem/1.3 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; }
+.callout.warn h4 { color: var(--warn); }
+.callout p { color: #c3c7cb; font-size: .95rem; max-width: 66ch; }
+
+.res-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+.col { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.8rem, 3.5vw, 2.8rem); min-width: 0; }
+.blk-title { font: 500 .72rem/1.3 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--mist); padding-bottom: .8rem; border-bottom: 1px solid var(--line); margin-bottom: 1.1rem; display: flex; justify-content: space-between; gap: 1rem; }
+.diagram { position: relative; background: var(--graphite); border: 1px solid var(--line); padding: clamp(1.2rem, 3vw, 2rem); padding-bottom: 1rem; }
+.diagram .stage { position: relative; }
+.diagram .bike { --bk: var(--bone); width: 100%; height: auto; display: block; }
+.diagram svg.dims { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.dim-l { stroke: var(--c-orange); stroke-width: 1.2px; stroke-dasharray: 4 3; fill: none; vector-effect: non-scaling-stroke; }
+.dim-t { position: absolute; transform: translate(-50%, -50%); font: 500 .66rem/1 var(--f-mono); letter-spacing: .08em; color: var(--c-orange); background: var(--graphite); padding: .25rem .4rem; white-space: nowrap; }
+.diagram figcaption { color: var(--mist); font-size: .78rem; margin-top: .9rem; }
+
+.ladder { --lw: 3.8rem; position: relative; display: grid; gap: .45rem; padding-bottom: 1.8rem; }
+.lrow { display: grid; grid-template-columns: var(--lw) minmax(0, 1fr); align-items: center; gap: .5rem; }
+.llab { font: 500 .78rem/1 var(--f-mono); color: var(--mist); letter-spacing: .04em; }
+.ltrack { position: relative; height: 1.7rem; }
+.lbar { position: absolute; top: 0; bottom: 0; background: var(--steel); display: flex; align-items: center; padding-inline: .45rem; font: 400 .66rem/1 var(--f-mono); color: #aeb3b8; white-space: nowrap; overflow: hidden; transform-origin: left; animation: barIn 1s var(--ease) both; animation-delay: calc(var(--i) * 70ms + 200ms); }
+@keyframes barIn { from { transform: scaleX(0); } to { transform: none; } }
+.lrow.alt .lbar { background: #4a5158; color: #d9dcdf; }
+.lrow.pick .lbar { background: var(--bone); color: var(--ink); font-weight: 500; }
+.lrow.pick .llab { color: var(--bone); }
+.lrow.approx .lbar { background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgba(255, 207, 92, .35) 5px 6px); }
+.lmark { position: absolute; top: -.3rem; bottom: 1.4rem; left: calc(var(--lw) + .5rem + (100% - var(--lw) - .5rem) * var(--p)); width: 0; border-left: 1.5px solid var(--c-orange); pointer-events: none; animation: fadeUp .8s var(--ease) 1s both; }
+.lmark span { position: absolute; top: 100%; left: 0; transform: translate(-50%, .15rem); background: var(--c-orange); color: var(--ink); font: 600 .66rem/1 var(--f-mono); padding: .25rem .4rem; white-space: nowrap; }
+.lax { position: absolute; left: calc(var(--lw) + .5rem); right: 0; bottom: 0; height: 1.2rem; border-top: 1px solid var(--line); }
+.lax span { position: absolute; top: .3rem; transform: translateX(-50%); font: 400 .62rem/1 var(--f-mono); color: var(--slate); }
+.lax span::before { content: ""; position: absolute; left: 50%; top: -.35rem; height: .3rem; border-left: 1px solid var(--line-strong); }
+.lax span { color: var(--mist); }
+
+.spec { display: grid; }
+.spec div { display: flex; justify-content: space-between; gap: 1.2rem; padding: .8rem 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.spec dt { color: var(--mist); font-size: .9rem; }
+.spec dd { font: 500 .95rem/1.3 var(--f-mono); text-align: right; font-variant-numeric: tabular-nums; }
+.spec dd small { color: var(--mist); font-weight: 400; font-size: .78rem; }
+.spec .na dd { color: var(--slate); }
+.prose { display: grid; gap: .8rem; color: #c3c7cb; max-width: 64ch; }
+.prose strong { color: var(--bone); font-weight: 500; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.pair > div { background: var(--graphite); padding: 1.2rem; display: grid; gap: .5rem; align-content: start; }
+.pair .pk { font: 600 clamp(1.3rem, 2.6vw, 1.9rem)/1.1 var(--f-display); overflow-wrap: anywhere; }
+.pair .role { font: 500 .68rem/1.3 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mist); }
+.pair p { color: #c3c7cb; font-size: .9rem; line-height: 1.5; }
+.pair .diff { font: 400 .74rem/1.4 var(--f-mono); color: var(--mist); }
+.pair .chosen { outline: 0; }
+.pair .is-pick { box-shadow: inset 0 0 0 1px var(--bone); }
+.pair .tag { font: 600 .62rem/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; background: var(--bone); color: var(--ink); padding: .3rem .4rem; width: fit-content; }
+
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--line); -webkit-overflow-scrolling: touch; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; padding: .85rem 1rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 .68rem/1.3 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mist); white-space: nowrap; background: var(--graphite); }
+tr:last-child td { border-bottom: 0; }
+td.sz { font: 600 1rem/1.2 var(--f-display); white-space: nowrap; }
+tr.me td { background: rgba(236, 235, 231, .05); }
+td .badge { margin-top: 0; }
+.mono { font-family: var(--f-mono); }
+.muted { color: var(--mist); }
+.disclaimer { border-left: 2px solid var(--warn); padding: .2rem 0 .2rem 1.1rem; display: grid; gap: .5rem; color: #c3c7cb; font-size: .92rem; max-width: 70ch; }
+.disclaimer strong { color: var(--bone); font-weight: 500; }
+.actions { display: flex; flex-wrap: wrap; gap: .8rem; }
+.contact { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(1.2rem, 4vw, 3rem); align-items: center; padding: clamp(1.3rem, 3vw, 2rem); background: var(--graphite); border: 1px solid var(--line-strong); }
+.contact h4 { font: 500 .78rem/1.3 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; margin-bottom: .7rem; }
+.contact p { color: #c3c7cb; font-size: .95rem; max-width: 56ch; }
+.contact-act { display: grid; gap: 1rem; justify-items: start; }
+.go.wa::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: #1fa855; flex: none; }
+.go.wa { text-decoration: none; }
+.contact .contact-num { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; color: var(--bone); }
+.contact-num .mono { font-size: 1rem; letter-spacing: .04em; user-select: all; }
+.contact-num .ghost { padding: .7rem 1rem; }
+
+/* принципы */
+.rules { padding-block: clamp(4rem, 9vw, 8rem); border-top: 1px solid var(--line); background: var(--ink); scroll-margin-top: 0; }
+.rules-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 4vw, 3.5rem); margin-top: clamp(2rem, 5vw, 3.5rem); }
+.rule { display: grid; gap: .9rem; align-content: start; padding-top: 1.2rem; border-top: 1px solid var(--line-strong); }
+.rule h3 { font: 500 1.05rem/1.3 var(--f-text); }
+.rule p { color: var(--mist); font-size: .96rem; }
+.demo { margin-top: clamp(2.5rem, 6vw, 4.5rem); display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(1.6rem, 4vw, 4rem); align-items: center; padding: clamp(1.4rem, 3vw, 2.4rem); background: var(--graphite); border: 1px solid var(--line); }
+.demo-h { display: grid; gap: 1rem; }
+.demo-val { font: 300 clamp(2.6rem, 7vw, 4.4rem)/1 var(--f-display); letter-spacing: -.02em; }
+.demo-val small { font: 500 .9rem/1 var(--f-mono); color: var(--mist); letter-spacing: .1em; margin-left: .4rem; }
+.demo-list { display: grid; }
+.demo-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; align-items: baseline; padding: .85rem 0; border-bottom: 1px solid var(--line); }
+.demo-list li:first-child { border-top: 1px solid var(--line); }
+.demo-list .bn { font: 500 .8rem/1.3 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mist); }
+.demo-list .sv { font: 600 1.2rem/1.2 var(--f-display); text-align: right; transition: opacity .3s; }
+.demo-list .sv small { font: 500 .62rem/1 var(--f-mono); color: var(--warn); letter-spacing: .1em; display: block; margin-top: .3rem; text-transform: uppercase; }
+
+/* источники */
+.sources { padding-block: clamp(3.5rem, 8vw, 6.5rem); background: var(--coal); border-top: 1px solid var(--line); scroll-margin-top: 0; }
+.sources .tbl-wrap { margin-top: clamp(1.6rem, 4vw, 2.6rem); }
+.src-note { margin-top: 1.4rem; display: grid; gap: .6rem; color: var(--mist); font-size: .9rem; max-width: 72ch; }
+.src-links { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; font: 500 .74rem/1.4 var(--f-mono); letter-spacing: .06em; }
+.src-links a { color: var(--bone); text-underline-offset: 3px; }
+
+/* подвал */
+.foot { background: var(--ink); border-top: 1px solid var(--line); padding-top: clamp(2.5rem, 6vw, 4.5rem); padding-bottom: clamp(1.6rem, 4vw, 2.4rem); overflow: hidden; }
+.foot-logo { display: block; width: 100%; height: auto; margin-block: clamp(1.8rem, 5vw, 3.6rem); }
+.foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; color: var(--mist); font-size: .84rem; }
+.foot-row p { max-width: 60ch; }
+.foot-contact { display: grid; gap: .4rem; }
+.foot-contact a { color: var(--bone); text-underline-offset: 3px; }
+.foot-contact .mono { color: var(--mist); margin-left: .3rem; }
+.top-link { font: 500 .72rem/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; text-decoration: none; color: var(--bone); padding: .4rem 0; }
+
+/* появление при прокрутке: без JS всё видно */
+.pre { opacity: 0; transform: translateY(32px); }
+.rv { transition: opacity 1s var(--ease), transform 1s var(--ease); transition-delay: var(--d, 0ms); }
+
+@media (max-width: 1100px) {
+  .cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cat { min-height: clamp(300px, 52vw, 420px); }
+  .measure, .res-grid, .res-top, .demo, .contact { grid-template-columns: minmax(0, 1fr); }
+  .res-top { align-items: start; }
+  .rules-grid { grid-template-columns: minmax(0, 1fr); gap: 1.8rem; }
+}
+@media (max-width: 720px) {
+  .nav a:not(:first-child) { display: none; }
+  .hero { --bikew: 124vw; min-height: 0; }
+  .hero-bike { right: -14vw; }
+  .hero-copy { padding-top: 96px; padding-bottom: calc(var(--ground) + var(--bikeh) + 1.4rem); }
+  .cats { grid-template-columns: minmax(0, 1fr); }
+  .cat { min-height: 350px; }
+  .rail { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rail .t { font-size: .72rem; }
+  .rail .v { font-size: .68rem; }
+  .rail button { padding-right: .3rem; }
+  .brand-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .brand-info { grid-column: 1 / -1; grid-row: 2; }
+  .brand-go { grid-row: 1; grid-column: 2; }
+  .help { grid-template-columns: 4rem minmax(0, 1fr); gap: .9rem; }
+  .spec dd { text-align: right; }
+  .ladder { --lw: 3rem; }
+  .go { width: 100%; justify-content: space-between; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0ms !important; }
+  .bk-spin.is-spin { animation: none; }
+  .pre { opacity: 1; transform: none; }
+}
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- Логотип LIMPOPO: буквы перерисованы вручную. Цвета задаются переменными --l1…--l7 -->
+    <filter id="rough" x="-3%" y="-3%" width="106%" height="106%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <g id="lp" filter="url(#rough)" stroke-linejoin="round" stroke-width="9">
+      <path style="fill:var(--l1,var(--c-red));stroke:var(--l1,var(--c-red))" d="M28 38L80 34L84 146L130 143L128 188L30 192Z"/>
+      <path style="fill:var(--l2,var(--c-orange));stroke:var(--l2,var(--c-orange))" d="M140 60L190 57L188 204L138 206Z"/>
+      <path style="fill:var(--l3,var(--c-yellow));stroke:var(--l3,var(--c-yellow))" d="M198 168L236 44L288 128L332 40L376 186L330 196L318 110L290 168L262 110L244 196Z"/>
+      <path style="fill:var(--l4,var(--c-lime));stroke:var(--l4,var(--c-lime))" fill-rule="evenodd" d="M384 88L440 84C502 82 510 154 452 164L440 166L438 204L386 206ZM454 112C440 112 438 134 454 134C470 134 470 112 454 112Z"/>
+      <path style="fill:var(--l5,var(--c-green));stroke:var(--l5,var(--c-green))" fill-rule="evenodd" d="M568 38C614 38 646 70 646 112C646 154 614 186 568 186C522 186 492 154 492 112C492 70 522 38 568 38ZM568 80C554 80 546 94 546 112C546 130 554 144 568 144C582 144 590 130 590 112C590 94 582 80 568 80Z"/>
+      <path style="fill:var(--l6,var(--c-blue));stroke:var(--l6,var(--c-blue))" fill-rule="evenodd" d="M650 30L706 26C770 24 778 108 722 120L704 124L702 176L652 178ZM728 56C714 56 712 82 728 82C744 82 744 56 728 56Z"/>
+      <path style="fill:var(--l7,var(--c-purple));stroke:var(--l7,var(--c-purple))" fill-rule="evenodd" d="M856 36C904 36 938 68 938 110C938 152 904 184 856 184C808 184 774 152 774 110C774 68 808 36 856 36ZM856 80C844 80 836 94 836 110C836 126 844 140 856 140C868 140 876 126 876 110C876 94 868 80 856 80Z"/>
+    </g>
+  </defs>
+</svg>
+
+<header class="top" id="top">
+  <div class="wrap bar">
+    <a class="brandmark" href="#top" aria-label="LIMPOPO, в начало страницы">
+      <svg class="logo logo-mono" viewBox="14 14 936 200" width="130" height="28" role="img" aria-label="LIMPOPO"><use href="#lp"/></svg>
+    </a>
+    <nav class="nav" aria-label="Разделы страницы">
+      <a href="#finder">Подбор</a>
+      <a href="#rules">Принципы</a>
+      <a href="#sources">Источники</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="hero" aria-labelledby="h1">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <!-- Место для настоящего видео: впишите ссылку на MP4/WebM в HERO_VIDEO_SRC в начале скрипта -->
+    <video class="hero-video" id="heroVideo" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="grain" id="grain" aria-hidden="true"></div>
+    <div class="hero-bike" id="heroBike" aria-hidden="true"></div>
+    <div class="wrap hero-copy" id="heroCopy">
+      <p class="eyebrow">Подбор размера велосипеда</p>
+      <h1 class="h1" id="h1"><span class="l l1">Идеальная посадка.</span> <span class="l l2">Идеальная поездка.</span></h1>
+      <p class="lede">Найдите свой размер велосипеда. Точность начинается с правильной посадки.</p>
+      <a class="cta" id="cta" href="#finder">
+        <span>Найти мой размер</span>
+        <span class="cta-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v12M3 9l5 5 5-5"/></svg></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="finder" id="finder" aria-labelledby="finder-title">
+    <div class="wrap">
+      <header class="finder-head" data-rv>
+        <p class="eyebrow">Подбор размера</p>
+        <h2 class="h2" id="finder-title">Четыре шага <b>до точного размера</b></h2>
+      </header>
+      <ol class="rail" id="rail" aria-label="Шаги подбора"></ol>
+
+      <section class="step" data-step="cat" aria-labelledby="t-cat">
+        <div class="step-head">
+          <h3 id="t-cat" tabindex="-1">Что вы ищете?</h3>
+          <p class="lead">Выберите категорию. От неё зависит и таблица размеров, и логика расчёта.</p>
+        </div>
+        <div class="cats" id="cats"></div>
+      </section>
+
+      <section class="step" data-step="brand" aria-labelledby="t-brand" hidden>
+        <button class="back" type="button" data-go="cat"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8H2M7 3L2 8l5 5"/></svg>Категория</button>
+        <div class="step-head">
+          <p class="eyebrow" id="brand-eyebrow"></p>
+          <h3 id="t-brand" tabindex="-1">Выберите бренд</h3>
+          <p class="lead">Один и тот же рост даёт разные размеры у разных производителей, поэтому расчёт всегда привязан к таблице конкретного бренда.</p>
+        </div>
+        <ul class="brands" id="brands"></ul>
+      </section>
+
+      <section class="step" data-step="measure" aria-labelledby="t-measure" hidden>
+        <button class="back" type="button" data-go="brand"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8H2M7 3L2 8l5 5"/></svg>Бренд</button>
+        <div class="step-head">
+          <p class="eyebrow" id="measure-eyebrow"></p>
+          <h3 id="t-measure" tabindex="-1">Ваши параметры</h3>
+          <p class="lead" id="measure-lead"></p>
+        </div>
+        <div class="measure">
+          <form id="form" class="fields" novalidate autocomplete="off">
+            <div class="field">
+              <label for="h"><span id="h-lab">Рост</span><span>обязательно</span></label>
+              <div class="num" id="h-num">
+                <input id="h" type="text" inputmode="decimal" placeholder="175" aria-describedby="h-msg" maxlength="6">
+                <span class="unit" aria-hidden="true">см</span>
+                <div class="stepper">
+                  <button type="button" data-nudge="h" data-d="-1" aria-label="Уменьшить рост на 1 см">−</button>
+                  <button type="button" data-nudge="h" data-d="1" aria-label="Увеличить рост на 1 см">+</button>
+                </div>
+              </div>
+              <input id="h-range" type="range" step="1" aria-label="Рост, ползунок" tabindex="-1">
+              <p class="msg" id="h-msg" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="ins"><span>Длина шага (внутренняя длина ноги)</span><span class="opt">по желанию</span></label>
+              <div class="num sm" id="ins-num">
+                <input id="ins" type="text" inputmode="decimal" placeholder="81" aria-describedby="ins-msg ins-hint" maxlength="6">
+                <span class="unit" aria-hidden="true">см</span>
+                <div class="stepper">
+                  <button type="button" data-nudge="ins" data-d="-1" aria-label="Уменьшить шаг на 1 см">−</button>
+                  <button type="button" data-nudge="ins" data-d="1" aria-label="Увеличить шаг на 1 см">+</button>
+                </div>
+              </div>
+              <p class="hint" id="ins-hint">Шаг уточняет выбор, когда вы между двумя размерами, и даёт ориентир высоты седла.</p>
+              <p class="msg" id="ins-msg" role="alert"></p>
+            </div>
+            <div class="field" id="variant-field" hidden>
+              <span class="lab" id="variant-lab">Серия</span>
+              <div class="seg" id="variant-seg" role="group" aria-labelledby="variant-lab"></div>
+            </div>
+            <p class="hint" id="data-note"></p>
+            <button class="go" type="submit"><span>Рассчитать размер</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></button>
+          </form>
+
+          <div class="helps" aria-label="Как измерить">
+            <div class="help">
+              <svg viewBox="0 0 80 120" aria-hidden="true">
+                <path class="fig-line" d="M6 112H74M10 6V112"/>
+                <circle class="fig-line" cx="34" cy="30" r="8"/>
+                <path class="fig-line" d="M34 38V76M34 46L23 66M34 46L45 66M34 76L28 112M34 76L40 112"/>
+                <path class="fig-line" d="M23 19H46"/>
+                <path class="fig-dash" d="M10 19H23M64 19V112M60 19H68M60 112H68"/>
+              </svg>
+              <div>
+                <h4>Как измерить рост</h4>
+                <ol>
+                  <li>Встаньте без обуви спиной к стене, пятки вместе.</li>
+                  <li>Положите на макушку книгу или линейку, прижав её к стене, и сделайте отметку.</li>
+                  <li>Измерьте расстояние от пола до отметки в сантиметрах.</li>
+                </ol>
+              </div>
+            </div>
+            <div class="help">
+              <svg viewBox="0 0 80 120" aria-hidden="true">
+                <path class="fig-line" d="M6 112H74M10 6V112"/>
+                <circle class="fig-line" cx="38" cy="16" r="8"/>
+                <path class="fig-line" d="M38 24V62M38 32L27 52M38 32L49 52M38 62L26 112M38 62L50 112"/>
+                <path class="fig-line" d="M31 66H45"/>
+                <path class="fig-dash" d="M10 66H31M64 66V112M60 66H68M60 112H68"/>
+              </svg>
+              <div>
+                <h4>Как измерить шаг</h4>
+                <ol>
+                  <li>Встаньте без обуви, ноги на ширине 15–20 см, спиной к стене.</li>
+                  <li>Зажмите книгу между ног, подняв её вверх до упора, как седло.</li>
+                  <li>Отметьте на стене верхний край книги и измерьте высоту от пола. Лучше, чтобы кто-то помог.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="step" data-step="load" aria-label="Расчёт" hidden>
+        <div class="loader">
+          <svg class="ld-wheel" viewBox="-20 -20 40 40" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-linecap="round">
+              <circle r="18" stroke-width="1.6"/><circle r="15" stroke-width=".6" opacity=".6"/>
+              <path stroke-width=".6" opacity=".6" d="M-15 0H15M0 -15V15M-10.6 -10.6L10.6 10.6M10.6 -10.6L-10.6 10.6M-14.5 -3.9L14.5 3.9M14.5 -3.9L-14.5 3.9M-3.9 -14.5L3.9 14.5M3.9 -14.5L-3.9 14.5"/>
+              <circle r="1.6" stroke-width="1.4"/>
+            </g>
+          </svg>
+          <div class="ld-bar" aria-hidden="true"><i></i></div>
+          <p class="ld-text" id="ld-text" role="status">Сверяем рост с таблицей…</p>
+        </div>
+      </section>
+
+      <section class="step" data-step="result" aria-labelledby="res-h" hidden>
+        <div class="res" id="result"></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="rules" id="rules" aria-labelledby="rules-title">
+    <div class="wrap">
+      <div data-rv>
+        <p class="eyebrow">Принципы расчёта</p>
+        <h2 class="h2" id="rules-title" style="margin-top:.9rem">Размер зависит <b>от бренда</b></h2>
+      </div>
+      <div class="rules-grid">
+        <article class="rule" data-rv>
+          <h3>Бренд важнее роста</h3>
+          <p>Геометрия, длина рамы и границы размеров у производителей отличаются. Мы не переносим размер с одного бренда на другой, у каждого своя таблица.</p>
+        </article>
+        <article class="rule" data-rv data-d="90">
+          <h3>Рост главный, шаг уточняет</h3>
+          <p>Рост определяет базовый размер. Длина ноги решает спорные случаи: длинные ноги склоняют к меньшему размеру, короткие к большему.</p>
+        </article>
+        <article class="rule" data-rv data-d="180">
+          <h3>Между размерами выбирают характер</h3>
+          <p>Меньший размер подвижнее и манёвреннее. Больший даёт более вытянутую и устойчивую посадку. Мы показываем оба варианта.</p>
+        </article>
+      </div>
+
+      <div class="demo" data-rv>
+        <div class="demo-h">
+          <p class="eyebrow">Один рост, четыре таблицы</p>
+          <div class="demo-val tnum"><span id="demo-val">175</span><small>см</small></div>
+          <label class="sr" for="demo-h">Рост для сравнения брендов, см</label>
+          <input id="demo-h" type="range" min="150" max="200" step="1" value="175">
+          <p class="hint">Шоссейные рамы. Передвигайте ползунок и смотрите, как меняется размер.</p>
+        </div>
+        <ul class="demo-list" id="demo-list" aria-live="polite"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sources" id="sources" aria-labelledby="src-title">
+    <div class="wrap">
+      <div data-rv>
+        <p class="eyebrow">Данные и методика</p>
+        <h2 class="h2" id="src-title" style="margin-top:.9rem">Откуда <b>цифры</b></h2>
+      </div>
+      <div class="tbl-wrap" data-rv>
+        <table>
+          <thead><tr><th scope="col">Бренд</th><th scope="col">Категория</th><th scope="col">Статус</th><th scope="col">Источник</th></tr></thead>
+          <tbody id="src-body"></tbody>
+        </table>
+      </div>
+      <div class="src-note" data-rv>
+        <p>Мы не придумываем размерные сетки. Если в источнике нет границы размера, она оценена и помечена как приблизительная. Для Author официальной таблицы найти не удалось, поэтому все значения по этому бренду приблизительные.</p>
+        <p>Таблицы производителей обновляются. Перед покупкой сверьтесь с актуальной версией на сайте бренда или у дилера.</p>
+        <p class="src-links"><span>Сайты производителей:</span> <a href="https://www.giant-bicycles.com" target="_blank" rel="noopener">giant-bicycles.com</a> <a href="https://www.cannondale.com" target="_blank" rel="noopener">cannondale.com</a> <a href="https://www.cube.eu" target="_blank" rel="noopener">cube.eu</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <svg class="foot-logo" viewBox="14 14 936 200" role="img" aria-label="LIMPOPO" data-rv><use href="#lp"/></svg>
+    <div class="foot-row">
+      <p>Расчёт ориентировочный и не заменяет профессиональный подбор посадки (bike fit). Перед покупкой примерьте велосипед или проконсультируйтесь со специалистом.</p>
+      <div class="foot-contact"><span class="eyebrow">Вопросы по размеру</span>
+        <a href="https://wa.me/77002284560" target="_blank" rel="noopener">Специалист в WhatsApp <span class="mono">+7 700 228 45 60</span></a></div>
+      <a class="top-link" href="#top">Наверх ↑</a>
+    </div>
+  </div>
+</footer>
+<div class="sr" id="sr" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   LIMPOPO · данные и логика подбора размера
+   Единицы: рост и шаг — см; reach / stack / стойка / верхняя труба — мм.
+   s (статус данных): official · dealer · approx
+   Таблицы не выдуманы: всё, чего нет в источнике, помечено approx.
+   ============================================================ */
+
+const SRC = {
+  official: { label: 'Официальная таблица', short: 'Официально' },
+  dealer:   { label: 'Таблица дилера по данным производителя', short: 'Таблица дилера' },
+  approx:   { label: 'Приблизительные данные', short: 'Приблизительно' }
+};
+
+const sz = (l, hMin, hMax, x = {}) => Object.assign({ l, hMin, hMax }, x);
+const kd = (l, w, hMin, hMax, x = {}) => Object.assign({ l, w, hMin, hMax }, x);
+
+/* Общая ориентировочная лестница для детских колёс (если у бренда нет своей) */
+const KIDS_GENERIC = [
+  kd('12″', 12, 85, 100, { s: 'approx' }),
+  kd('14″', 14, 97, 108, { s: 'approx' }),
+  kd('16″', 16, 102, 116, { s: 'approx' }),
+  kd('18″', 18, 107, 122, { s: 'approx' }),
+  kd('20″', 20, 112, 132, { s: 'approx' }),
+  kd('24″', 24, 122, 146, { s: 'approx' }),
+  kd('26″', 26, 138, 165, { s: 'approx' })
+];
+
+const DATA = {
+  giant: {
+    name: 'Giant',
+    tip: null,
+    road: {
+      models: 'TCR · Propel · Defy', src: 'dealer',
+      sizes: [
+        sz('XS', 157, 169, { reach: 376, stack: 517 }),
+        sz('S', 165, 175, { reach: 383, stack: 528 }),
+        sz('M', 171, 181, { reach: 388, stack: 545 }),
+        sz('M/L', 177, 187, { reach: 393, stack: 562 }),
+        sz('L', 183, 193, { reach: 402, stack: 581 }),
+        sz('XL', 189, 199, { reach: 412, stack: 596 })
+      ],
+      tip: 'По опыту дилеров, шоссейные рамы Giant при выборе между двумя размерами чаще берут меньший, если нужна собранная спортивная посадка. Это совет из практики, а не правило производителя.'
+    },
+    gravel: {
+      models: 'Revolt · Revolt X', src: 'dealer',
+      sizes: [
+        sz('XS', 152, 161, { s: 'approx', reach: 381, stack: 556, stl: 430 }),
+        sz('S', 159, 171, { reach: 381, stack: 570, stl: 450 }),
+        sz('M', 169, 181, { reach: 387, stack: 586, stl: 470 }),
+        sz('M/L', 174, 186, { reach: 391, stack: 602, stl: 490 }),
+        sz('L', 179, 191, { reach: 397, stack: 616, stl: 510 }),
+        sz('XL', 189, 200, { reach: 407, stack: 630, stl: 530 })
+      ],
+      note: 'Для размера XS в найденной таблице нет границ роста: диапазон 152–161 см оценочный.'
+    },
+    mtb: {
+      models: 'Trance · Reign · Stance · Fathom', src: 'dealer',
+      sizes: [
+        sz('XS', 157, 165), sz('S', 163, 172), sz('M', 171, 180),
+        sz('L', 179, 188), sz('XL', 187, 198)
+      ]
+    },
+    kids: {
+      models: 'ARX · XtC Jr · STP', src: 'official', partial: true,
+      ladder: [
+        kd('12″', 12, 85, 100, { s: 'approx' }),
+        kd('14″', 14, 97, 108, { s: 'approx' }),
+        kd('16″', 16, 102, 116, { s: 'approx' }),
+        kd('18″', 18, 107, 122, { s: 'approx' }),
+        kd('20″', 20, 115, 130, { inMin: 50, inMax: 61 }),
+        kd('24″', 24, 125, 145, { inMin: 59, inMax: 74 }),
+        kd('26″', 26, 140, 160, { v: 'Regular', inMin: 65, inMax: 83 }),
+        kd('26″', 26, 155, 170, { v: 'Large', inMin: 70, inMax: 88 })
+      ],
+      note: 'Для 20″, 24″ и 26″ использована официальная таблица Giant. Для 12–18″ у Giant нет единой таблицы в источнике, там общая ориентировочная лестница.'
+    }
+  },
+
+  cannondale: {
+    name: 'Cannondale',
+    road: {
+      models: 'SuperSix EVO · CAAD · Synapse', src: 'official',
+      sizes: [
+        sz('44', 154, 165, { sub: 'размер рамы, см', tt: 512 }),
+        sz('48', 160, 170, { sub: 'размер рамы, см', tt: 520 }),
+        sz('51', 165, 175, { sub: 'размер рамы, см', tt: 528 }),
+        sz('54', 170, 180, { sub: 'размер рамы, см', tt: 546 }),
+        sz('56', 177, 185, { sub: 'размер рамы, см', tt: 562 }),
+        sz('58', 182, 193, { sub: 'размер рамы, см', tt: 578 }),
+        sz('61', 190, 200, { sub: 'размер рамы, см', tt: 600 })
+      ],
+      tip: 'Диапазоны Cannondale широкие и сильно перекрываются, поэтому «между размерами» здесь встречается часто. По опыту дилеров, рамы Cannondale ощущаются довольно длинными: при сомнении многие берут меньший. Это практический совет, а не правило производителя.'
+    },
+    gravel: {
+      models: 'Topstone', src: 'dealer',
+      sizes: [
+        sz('XS', 147, 165, { reach: 368, stack: 518 }),
+        sz('S', 160, 175, { reach: 377, stack: 549 }),
+        sz('M', 170, 185, { reach: 385, stack: 579 }),
+        sz('L', 177, 193, { reach: 394, stack: 610 }),
+        sz('XL', 182, 203, { reach: 402, stack: 640 })
+      ]
+    },
+    mtb: {
+      models: 'Habit · Scalpel · Trail', src: 'dealer',
+      variants: [
+        {
+          id: 'perf', name: 'Habit · Scalpel',
+          sizes: [
+            sz('XS', 142, 157, { note: 'XS есть только у Habit' }),
+            sz('S', 154, 165), sz('M', 162, 175), sz('L', 172, 182), sz('XL', 180, 195)
+          ]
+        },
+        {
+          id: 'trail', name: 'Trail',
+          sizes: [
+            sz('XS', 137, 157), sz('S', 154, 162), sz('M', 160, 172),
+            sz('L', 170, 182), sz('XL', 180, 190)
+          ]
+        }
+      ]
+    },
+    kids: {
+      models: 'Kids Trail · Kids Quick', src: 'dealer', partial: true,
+      note: 'У Cannondale нет детских размеров 12″, 14″ и 18″. Диапазоны шага по колёсам взяты у дилера, рост по ним оценочный.',
+      ladder: [
+        kd('16″', 16, 102, 116, { s: 'approx', inMin: 46, inMax: 56 }),
+        kd('20″', 20, 112, 132, { s: 'approx', inMin: 53, inMax: 64 }),
+        kd('24″', 24, 122, 146, { s: 'approx', inMin: 61, inMax: 71 }),
+        kd('26″', 26, 138, 165, { s: 'approx', inMin: 66, inMax: 90 })
+      ]
+    }
+  },
+
+  cube: {
+    name: 'Cube',
+    road: {
+      models: 'Attain · Agree · Litening', src: 'dealer',
+      sizes: [
+        sz('XS', 155, 165, { inMin: 70, inMax: 75 }),
+        sz('S', 163, 173, { inMin: 74, inMax: 79 }),
+        sz('M', 171, 181, { inMin: 78, inMax: 84 }),
+        sz('L', 179, 189, { inMin: 83, inMax: 89 }),
+        sz('XL', 187, 197, { inMin: 88, inMax: 94 }),
+        sz('XXL', 195, 205, { inMin: 93, inMax: 99 })
+      ],
+      tip: 'Таблица Cube содержит и рост, и длину шага, поэтому шаг здесь работает как второй критерий. По опыту дилеров, при выборе между двумя размерами у Cube чаще берут меньший. Это совет из практики.'
+    },
+    gravel: {
+      models: 'Nuroad · Cross Race', src: 'dealer',
+      sizes: [
+        sz('XS', 156, 166, { inMin: 71, inMax: 76 }),
+        sz('S', 164, 174, { inMin: 75, inMax: 80 }),
+        sz('M', 172, 182, { inMin: 79, inMax: 85 }),
+        sz('L', 180, 190, { inMin: 84, inMax: 90 }),
+        sz('XL', 188, 198, { inMin: 89, inMax: 95 })
+      ]
+    },
+    mtb: {
+      models: 'Reaction · Stereo · AMS', src: 'dealer',
+      sizes: [
+        sz('XS', 153, 163, { inMin: 68, inMax: 74 }),
+        sz('S', 161, 172, { inMin: 73, inMax: 78 }),
+        sz('M', 170, 181, { inMin: 77, inMax: 83 }),
+        sz('L', 179, 189, { inMin: 82, inMax: 88 }),
+        sz('XL', 187, 198, { inMin: 87, inMax: 94 }),
+        sz('XXL', 196, 208, { inMin: 93, inMax: 100 })
+      ]
+    },
+    kids: {
+      models: 'Cubie · Kid · Numove', src: 'official', partial: true,
+      note: 'У детских Cube нет размеров рамы, только диаметр колёс. Нижние границы роста взяты у Cube, верхние для 12″, 14″, 18″ и 26″ оценочные.',
+      ladder: [
+        kd('12″', 12, 85, 100, { s: 'approx' }),
+        kd('14″', 14, 97, 108, { s: 'approx' }),
+        kd('16″', 16, 102, 111, { inMin: 41, inMax: 49 }),
+        kd('18″', 18, 107, 120, { s: 'approx' }),
+        kd('20″', 20, 111, 124, { inMin: 49, inMax: 57 }),
+        kd('24″', 24, 118, 136),
+        kd('26″', 26, 124, 160, { s: 'approx' })
+      ]
+    }
+  },
+
+  author: {
+    name: 'Author',
+    tip: 'Для Author мы не нашли официальную таблицу размеров. Все значения приблизительные: перед покупкой сверьтесь с таблицей на сайте производителя или у дилера.',
+    road: {
+      models: 'Aura · Ronin · Instinct', src: 'approx', all: 'approx',
+      sizes: [
+        sz('48', 150, 160, { sub: 'размер рамы, см' }),
+        sz('50', 160, 170, { sub: 'размер рамы, см' }),
+        sz('52', 168, 177, { sub: 'размер рамы, см' }),
+        sz('54', 175, 184, { sub: 'размер рамы, см' }),
+        sz('56', 182, 191, { sub: 'размер рамы, см' }),
+        sz('58', 190, 205, { sub: 'размер рамы, см' })
+      ]
+    },
+    gravel: {
+      models: 'Grind · Ronin', src: 'approx', all: 'approx',
+      sizes: [
+        sz('48', 150, 160, { sub: 'размер рамы, см' }),
+        sz('50', 160, 170, { sub: 'размер рамы, см' }),
+        sz('52', 168, 177, { sub: 'размер рамы, см' }),
+        sz('54', 175, 184, { sub: 'размер рамы, см' }),
+        sz('56', 182, 191, { sub: 'размер рамы, см' }),
+        sz('58', 190, 205, { sub: 'размер рамы, см' })
+      ]
+    },
+    mtb: {
+      models: 'Solution · Marathon · Unica', src: 'approx', all: 'approx',
+      sizes: [
+        sz('XS', 145, 158, { sub: '15″' }),
+        sz('S', 156, 168, { sub: '16″' }),
+        sz('M', 165, 179, { sub: '17″' }),
+        sz('L', 175, 190, { sub: '19″' }),
+        sz('XL', 188, 202, { sub: '21″' })
+      ]
+    },
+    kids: {
+      models: 'A-Matrix · Zoom · Spirit', src: 'approx', all: 'approx',
+      note: 'У Author нет опубликованной таблицы по росту для детских моделей. Использована общая ориентировочная лестница.',
+      ladder: KIDS_GENERIC
+    }
+  }
+};
+
+/* Все данные Author считаются приблизительными */
+(function markApprox() {
+  Object.values(DATA).forEach(b => {
+    ['road', 'gravel', 'mtb', 'kids'].forEach(k => {
+      const c = b[k];
+      if (!c || c.all !== 'approx') return;
+      const lists = c.variants ? c.variants.map(v => v.sizes) : [c.sizes || c.ladder];
+      lists.forEach(l => l.forEach(s => { s.s = 'approx'; }));
+    });
+  });
+})();
+
+const CATS = {
+  road:   { name: 'Шоссе',   tag: '700c · 25–32 мм',      desc: 'Асфальт, скорость, дальние заезды.', hue: 'blue' },
+  gravel: { name: 'Гравел',  tag: '700c / 650b · 35–50 мм', desc: 'Асфальт, грунт и всё, что между ними.', hue: 'lime' },
+  mtb:    { name: 'Горный',  tag: 'MTB · 27,5″ / 29″',    desc: 'Тропы, подвеска, контроль на спусках.', hue: 'orange' },
+  kids:   { name: 'Детский', tag: '12–26″ · колёса',      desc: 'Подбор по росту и длине ноги, а не по раме.', hue: 'purple' }
+};
+
+const BRAND_ORDER = ['giant', 'cannondale', 'cube', 'author'];
+
+/* Диаметр колеса с покрышкой, см (для детских и для рисунка) */
+const WHEEL_R = { 12: 15.5, 14: 18, 16: 20.5, 18: 23, 20: 25.5, 24: 30.5, 26: 33 };
+
+/* Порог относительной длины ноги (шаг / рост) */
+const RATIO_LONG = 0.465, RATIO_SHORT = 0.435;
+const RATIO_MIN = 0.38, RATIO_MAX = 0.52;
+const LIMITS = { adult: [135, 215], kids: [75, 185], inseam: [30, 115] };
+
+/* ---------- логика ---------- */
+
+const mid = s => (s.hMin + s.hMax) / 2;
+const bandOf = s => s.hMin + '–' + s.hMax;
+const statusOf = (s, cat) => s.s || cat.src;
+
+function listFor(brandId, catId, variant) {
+  const c = DATA[brandId][catId];
+  if (catId === 'kids') return c.ladder;
+  if (c.variants) return c.variants[variant || 0].sizes;
+  return c.sizes;
+}
+
+function pickSize(sizes, h, inseam, opts = {}) {
+  const useRatio = opts.useRatio !== false;
+  const ratio = inseam ? inseam / h : null;
+  const res = { kind: 'exact', size: null, alts: [], cands: [], ratio, reason: 'height', gap: 0 };
+  const cands = sizes.filter(s => h >= s.hMin && h <= s.hMax);
+  res.cands = cands;
+
+  if (!cands.length) {
+    const first = sizes[0], last = sizes[sizes.length - 1];
+    if (h < first.hMin) { res.kind = 'below'; res.size = first; res.gap = round1(first.hMin - h); return res; }
+    if (h > last.hMax) { res.kind = 'above'; res.size = last; res.gap = round1(h - last.hMax); return res; }
+    const near = sizes.slice().sort((a, b) => dist(a, h) - dist(b, h));
+    res.kind = 'gap'; res.size = near[0]; return res;
+  }
+  if (cands.length === 1) { res.size = cands[0]; return res; }
+
+  /* Несколько размеров подходят по росту: «между размерами» */
+  res.kind = 'between';
+  const byIdx = c => sizes.indexOf(c);
+  const nearest = cands.slice().sort((a, b) => Math.abs(h - mid(a)) - Math.abs(h - mid(b)));
+  const two = nearest.slice(0, 2).sort((a, b) => byIdx(a) - byIdx(b));
+  let pick = nearest[0];
+  res.reason = 'centre';
+
+  if (inseam != null) {
+    const inR = cands.filter(s => s.inMin != null && inseam >= s.inMin && inseam <= s.inMax);
+    if (inR.length === 1) { pick = inR[0]; res.reason = 'inseam-table'; }
+    else if (inR.length > 1) {
+      pick = inR.slice().sort((a, b) => Math.abs(inseam - (a.inMin + a.inMax) / 2) - Math.abs(inseam - (b.inMin + b.inMax) / 2))[0];
+      res.reason = 'inseam-table';
+    } else if (useRatio && ratio >= RATIO_LONG) { pick = two[0]; res.reason = 'legs-long'; }
+    else if (useRatio && ratio <= RATIO_SHORT) { pick = two[1]; res.reason = 'legs-short'; }
+  }
+  res.size = pick;
+  res.alts = cands.filter(s => s !== pick).map(s => ({ size: s, role: byIdx(s) < byIdx(pick) ? 'smaller' : 'larger' }))
+    .sort((a, b) => Math.abs(byIdx(a.size) - byIdx(pick)) - Math.abs(byIdx(b.size) - byIdx(pick)));
+  return res;
+}
+
+function dist(s, h) { return h < s.hMin ? s.hMin - h : h > s.hMax ? h - s.hMax : 0; }
+function round1(n) { return Math.round(n * 10) / 10; }
+
+function legsKind(ratio) {
+  if (ratio == null) return null;
+  if (ratio >= RATIO_LONG) return 'long';
+  if (ratio <= RATIO_SHORT) return 'short';
+  return 'avg';
+}
+
+function inseamPlausible(h, inseam) {
+  if (inseam == null) return true;
+  const r = inseam / h;
+  return r >= RATIO_MIN && r <= RATIO_MAX;
+}
+
+/* Ориентир высоты седла: метод LeMond, шаг × 0,883 (от оси каретки до верха седла) */
+function saddleRef(inseam) { return round1(inseam * 0.883); }
+
+function geomDiff(a, b) {
+  const out = [];
+  if (a.reach != null && b.reach != null) out.push('reach ' + signed(b.reach - a.reach) + ' мм');
+  if (a.stack != null && b.stack != null) out.push('stack ' + signed(b.stack - a.stack) + ' мм');
+  if (a.tt != null && b.tt != null) out.push('верхняя труба ' + signed(b.tt - a.tt) + ' мм');
+  return out.join(', ');
+}
+function signed(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n); }
+
+function compareBrands(catId, variant, h, inseam) {
+  return BRAND_ORDER.map(id => {
+    const cat = DATA[id][catId];
+    const sizes = listFor(id, catId, variant);
+    const r = pickSize(sizes, h, inseam, { useRatio: catId !== 'kids' });
+    return { id, name: DATA[id].name, cat, res: r };
+  });
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { DATA, CATS, pickSize, listFor, compareBrands, legsKind, saddleRef, inseamPlausible, geomDiff, SRC, statusOf, KIDS_GENERIC };
+}
+
+/* ============================================================
+   Геометрия велосипеда (см) и отрисовка в SVG.
+   Начало координат: ось каретки. Ось Y направлена вниз.
+   Колёса соответствуют реальному диаметру: 700c ≈ 68 см, 29″ ≈ 74 см, 20″ ≈ 51 см.
+   ============================================================ */
+
+const PRESET = {
+  road:   { r: 34,   tw: 2.6, stack: 56,   reach: 39,   stl: 53, sta: 73.5, hta: 73,   htl: 15,   cs: 41,   bd: 7,   off: 4.3, stem: 10, sp: 2.5, bars: 'drop', ring: 9.5, ref: 176 },
+  gravel: { r: 35,   tw: 4.2, stack: 60,   reach: 38.5, stl: 52, sta: 73,   hta: 71.5, htl: 16,   cs: 42.5, bd: 7.5, off: 5.2, stem: 9,  sp: 3,   bars: 'drop', ring: 8.5, ref: 176 },
+  mtb:    { r: 37,   tw: 6.2, stack: 62,   reach: 46,   stl: 46, sta: 76,   hta: 65.5, htl: 11.5, cs: 44,   bd: 3.5, off: 4.4, stem: 5,  sp: 2,   bars: 'flat', ring: 8,   ref: 176, susp: true },
+  kids:   { r: 25.5, tw: 4,   stack: 44,   reach: 29,   stl: 30, sta: 71,   hta: 70,   htl: 11,   cs: 33,   bd: 3,   off: 3.5, stem: 5,  sp: 2,   bars: 'flat', ring: 6.5, ref: 120 }
+};
+
+function bikeGeom(p) {
+  const rad = d => d * Math.PI / 180;
+  const sta = rad(p.sta), hta = rad(p.hta);
+  const hd = { x: Math.cos(hta), y: Math.sin(hta) };
+  const pp = { x: Math.sin(hta), y: -Math.cos(hta) };
+  const B = { x: 0, y: 0 };
+  const S = { x: -p.stl * Math.cos(sta), y: -p.stl * Math.sin(sta) };
+  const H = { x: p.reach, y: -p.stack };
+  const Hb = { x: H.x + p.htl * hd.x, y: H.y + p.htl * hd.y };
+  const ay = -p.bd;
+  const acl = (ay - Hb.y - p.off * pp.y) / hd.y;
+  const F = { x: Hb.x + acl * hd.x + p.off * pp.x, y: ay };
+  const R = { x: -Math.sqrt(p.cs * p.cs - p.bd * p.bd), y: ay };
+  const sd = { x: Math.cos(sta), y: Math.sin(sta) };
+  const Sj = { x: S.x + 2.5 * sd.x, y: S.y + 2.5 * sd.y };
+  const Pt = { x: S.x - 9 * sd.x, y: S.y - 9 * sd.y };
+  const Hj = { x: H.x + 1.6 * hd.x, y: H.y + 1.6 * hd.y };
+  const Dj = { x: H.x + p.htl * 0.82 * hd.x, y: H.y + p.htl * 0.82 * hd.y };
+  const St = { x: H.x - p.sp * hd.x, y: H.y - p.sp * hd.y };
+  const C = { x: St.x + p.stem * 0.99, y: St.y - p.stem * 0.1 };
+  return { p, B, S, H, Hb, F, R, Sj, Pt, Hj, Dj, St, C };
+}
+
+/* Геометрия для результата: берём стек, вылет и подседельную из таблицы, остальное масштабируем */
+function geomForSize(catId, size, wheel) {
+  const p = Object.assign({}, PRESET[catId]);
+  if (catId === 'kids') {
+    const r = WHEEL_R[wheel] || p.r, f = r / p.r;
+    ['r', 'stack', 'reach', 'stl', 'htl', 'cs', 'off', 'stem'].forEach(k => { p[k] = p[k] * f; });
+    p.r = r; p.tw = p.tw * Math.max(.7, f); p.bd = p.bd * f;
+    return bikeGeom(p);
+  }
+  const k = Math.pow(((size.hMin + size.hMax) / 2) / p.ref, 0.9);
+  ['stack', 'reach', 'stl', 'htl'].forEach(key => { p[key] = p[key] * k; });
+  if (size.stack) p.stack = size.stack / 10;
+  if (size.reach) p.reach = size.reach / 10;
+  if (size.stl) p.stl = size.stl / 10;
+  return bikeGeom(p);
+}
+
+function bikeSVG(g, o = {}) {
+  const { p, B, S, H, Hb, F, R, Sj, Pt, Hj, Dj, St, C } = g;
+  const f = n => (Math.round(n * 100) / 100);
+  const L = (a, b, c) => `<path class="${c || 'bk-frame'}" d="M${f(a.x)} ${f(a.y)}L${f(b.x)} ${f(b.y)}"/>`;
+  const rim = p.r - p.tw;
+  const spokes = Array.from({ length: 18 }, (_, i) => {
+    const a = i * Math.PI / 18, dx = Math.cos(a) * (rim - .4), dy = Math.sin(a) * (rim - .4);
+    return `M${f(-dx)} ${f(-dy)}L${f(dx)} ${f(dy)}`;
+  }).join('');
+  const wheel = W => `<g transform="translate(${f(W.x)} ${f(W.y)})">
+    <circle class="bk-tire" r="${f(p.r)}"/>
+    <circle class="bk-rim" r="${f(rim)}"/>
+    <g class="bk-spin${o.spin ? ' is-spin' : ''}"><path class="bk-spoke" d="${spokes}"/></g>
+    <circle class="bk-hub" r="1.4"/></g>`;
+  const bars = p.bars === 'drop'
+    ? `<path class="bk-bars" d="M${f(C.x)} ${f(C.y)}L${f(C.x + 6)} ${f(C.y - .5)}C${f(C.x + 11)} ${f(C.y - .5)} ${f(C.x + 12.5)} ${f(C.y + 7)} ${f(C.x + 9.2)} ${f(C.y + 11)}C${f(C.x + 7)} ${f(C.y + 14)} ${f(C.x + 2)} ${f(C.y + 13.5)} ${f(C.x + .6)} ${f(C.y + 12)}"/>`
+    : `<path class="bk-bars" d="M${f(C.x - 3.5)} ${f(C.y - 1)}L${f(C.x + 3.2)} ${f(C.y - 1)}"/><path class="bk-bars" d="M${f(C.x + 1.5)} ${f(C.y - 1)}L${f(C.x + 6)} ${f(C.y + 2.4)}"/>`;
+  const ring = `<circle class="bk-thin" cx="0" cy="0" r="${p.ring}"/>`;
+  const cog = `<circle class="bk-thin" cx="${f(R.x)}" cy="${f(R.y)}" r="4"/>`;
+  const chain = `<path class="bk-thin" d="M0 ${-p.ring}L${f(R.x)} ${f(R.y - 4)}M0 ${p.ring}L${f(R.x)} ${f(R.y + 4)}"/>`;
+  const crank = `<path class="bk-frame" d="M0 0L${f(Math.cos(.7) * 17.5)} ${f(Math.sin(.7) * 17.5)}"/><path class="bk-frame" d="M${f(Math.cos(.7) * 17.5 - 3)} ${f(Math.sin(.7) * 17.5)}l6 0"/>`;
+  const saddle = `<path class="bk-saddle" d="M${f(Pt.x - 7)} ${f(Pt.y - 1.2)}C${f(Pt.x - 2)} ${f(Pt.y - 2.6)} ${f(Pt.x + 4)} ${f(Pt.y - 1.6)} ${f(Pt.x + 8)} ${f(Pt.y - .4)}"/>`;
+  const fork = p.susp
+    ? `${L(Hb, F)}<path class="bk-fork-s" d="M${f(Hb.x)} ${f(Hb.y)}L${f(Hb.x + (F.x - Hb.x) * .5)} ${f(Hb.y + (F.y - Hb.y) * .5)}"/>`
+    : L(Hb, F);
+
+  const x0 = R.x - p.r - 1.5, x1 = F.x + p.r + 1.5;
+  const y0 = Math.min(Pt.y - 4, C.y - 3, H.y - 6) - 1, y1 = p.r - p.bd;
+  const vb = [f(x0), f(y0), f(x1 - x0), f(y1 - y0)];
+
+  const svg = `<svg class="bike ${o.cls || ''}" viewBox="${vb.join(' ')}" role="img" aria-label="${o.label || 'Схема велосипеда'}" preserveAspectRatio="xMidYMax meet" style="overflow:visible">
+    ${wheel(R)}${wheel(F)}
+    ${chain}${cog}${ring}
+    ${L(B, S)}${L(Sj, Hj)}${L(B, Dj)}${L(B, R)}${L(Sj, R)}
+    ${L(S, Pt)}${L(Hj, Dj)}${L(H, Hb, 'bk-frame bk-head')}${L(St, H)}${fork}
+    ${L(St, C)}${bars}${saddle}${crank}
+  </svg>`;
+  return { svg, vb, g };
+}
+
+</script>
+<script>
+(() => {
+'use strict';
+
+/* Фоновое видео героя. Если в этой переменной будет ссылка на MP4 или WebM,
+   видео мягко проявится поверх сгенерированной сцены. Пока там пусто, и сцена рисуется сама. */
+const HERO_VIDEO_SRC = '';
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const fmt = n => String(n).replace('.', ',');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ico = {
+  r: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg>'
+};
+const WHEEL_TXT = { road: '700c', gravel: '700c или 650b', mtb: '27,5″ или 29″' };
+const SOURCES = {
+  giant: {
+    road: 'giant-bicycles.com (страница TCR), таблицы дилеров Steed Cycles и The Pro’s Closet',
+    gravel: 'Таблица Revolt у дилера Ivanhoe Cycles. Размер XS оценочный',
+    mtb: 'Таблицы дилеров по моделям Trance, Reign, Stance и Fathom',
+    kids: 'giant-bicycles.com, руководство по детским велосипедам (20″, 24″, 26″). Для 12–18″ общая лестница'
+  },
+  cannondale: {
+    road: 'cannondale.com, страницы SuperSix EVO',
+    gravel: 'Таблицы дилеров Tredz и The Pro’s Closet',
+    mtb: 'Таблицы дилеров Bicycle Warehouse и Tredz по сериям Habit, Scalpel и Trail',
+    kids: 'REI: диапазоны шага по колёсам. Рост по общей лестнице'
+  },
+  cube: {
+    road: 'Сводная таблица bike-size.com по данным Cube, сверка с bike-discount.de',
+    gravel: 'Сводная таблица bike-size.com по данным Cube',
+    mtb: 'Сводная таблица bike-size.com по данным Cube',
+    kids: 'cube.eu, страницы детских велосипедов. Верхние границы части размеров оценочные'
+  },
+  author: {
+    road: 'Официальная таблица не найдена. Оценка по данным дилера alza.cz и геометрии моделей',
+    gravel: 'Официальная таблица не найдена. Оценка по данным дилера alza.cz и геометрии моделей',
+    mtb: 'Официальная таблица не найдена. Оценка по данным дилера alza.cz и геометрии моделей',
+    kids: 'Опубликованной таблицы нет. Общая ориентировочная лестница'
+  }
+};
+
+/* Специалист в WhatsApp */
+const CONTACT = { phone: '77002284560', show: '+7 700 228 45 60', copy: '+77002284560' };
+const waLink = text => 'https://wa.me/' + CONTACT.phone + '?text=' + encodeURIComponent(text);
+
+const state = { cat: null, brand: null, variant: 0, h: null, ins: null, step: 'cat' };
+const finder = $('#finder');
+const rail = $('#rail');
+
+/* ---------- запоминание последних значений (необязательное удобство) ---------- */
+function loadSaved() {
+  try { return JSON.parse(localStorage.getItem('limpopo-fit') || '{}'); } catch (e) { return {}; }
+}
+function save() {
+  try { localStorage.setItem('limpopo-fit', JSON.stringify({ h: state.h, ins: state.ins })); } catch (e) { /* нет хранилища: не страшно */ }
+}
+
+/* ---------- вспомогательное ---------- */
+function badge(src, partial) {
+  const label = src === 'approx' ? SRC.approx.short : partial ? SRC[src].short + ' · часть оценочная' : SRC[src].short;
+  return `<span class="badge ${src}" title="${SRC[src].label}">${label}</span>`;
+}
+function sizeText(s) { return s.l + (s.v ? ' ' + s.v : ''); }
+function sizeShort(s) { return s.l + (s.v ? ' ' + s.v.charAt(0) : ''); }
+function say(t) { const el = $('#sr'); el.textContent = ''; setTimeout(() => { el.textContent = t; }, 60); }
+function parseNum(v) {
+  const t = String(v).trim().replace(',', '.');
+  if (t === '') return null;
+  return /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN;
+}
+
+/* ---------- шаги ---------- */
+const ORDER = ['cat', 'brand', 'measure', 'result'];
+const NAMES = { cat: 'Категория', brand: 'Бренд', measure: 'Параметры', result: 'Результат' };
+let resultLabel = '';
+
+function renderRail() {
+  const cur = ORDER.indexOf(state.step === 'load' ? 'result' : state.step);
+  const vals = {
+    cat: state.cat ? CATS[state.cat].name : '',
+    brand: state.brand ? DATA[state.brand].name : '',
+    measure: state.h ? fmt(state.h) + ' см' + (state.ins ? ' · шаг ' + fmt(state.ins) : '') : '',
+    result: state.step === 'result' ? resultLabel : ''
+  };
+  rail.innerHTML = ORDER.map((k, i) => `
+    <li class="${i < cur ? 'done' : i === cur ? 'cur' : ''}">
+      <button type="button" data-go="${k}" ${i >= cur ? 'disabled' : ''} ${i === cur ? 'aria-current="step"' : ''}>
+        <span class="n">0${i + 1}</span><span class="t">${NAMES[k]}</span>
+        <span class="v">${i <= cur ? vals[k] : ''}</span>
+      </button>
+    </li>`).join('');
+}
+
+function go(step, opts = {}) {
+  state.step = step;
+  $$('.step').forEach(s => { s.hidden = s.dataset.step !== step; });
+  const el = $(`.step[data-step="${step}"]`);
+  el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+  renderRail();
+  if (!opts.noScroll) {
+    const top = rail.getBoundingClientRect().top - 84;
+    if (Math.abs(top) > 6) window.scrollTo({ top: Math.max(0, window.scrollY + top), behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+  const hd = $('[tabindex="-1"]', el);
+  if (hd && !opts.noFocus) hd.focus({ preventScroll: true });
+}
+
+/* шаг 1: категории */
+function renderCats() {
+  $('#cats').innerHTML = Object.keys(CATS).map(id => {
+    const c = CATS[id];
+    const art = bikeSVG(bikeGeom(PRESET[id]), { label: 'Схема: ' + c.name.toLowerCase() });
+    return `<button class="cat" type="button" data-cat="${id}" data-hue="${c.hue}" aria-label="${c.name}. ${c.desc}">
+      <span class="cat-art" aria-hidden="true">${art.svg}</span>
+      <span class="cat-top"><span class="cat-tag">${c.tag}</span><span class="cat-arrow">${ico.r}</span></span>
+      <span class="cat-meta"><span class="cat-line"></span><span class="cat-name">${c.name}</span><span class="cat-desc">${c.desc}</span></span>
+    </button>`;
+  }).join('');
+}
+
+/* шаг 2: бренды */
+function renderBrands() {
+  const cat = CATS[state.cat];
+  $('#brand-eyebrow').textContent = cat.name + ' · ' + cat.tag;
+  $('#brands').innerHTML = BRAND_ORDER.map(id => {
+    const c = DATA[id][state.cat];
+    return `<li><button class="brand-row" type="button" data-brand="${id}" aria-label="${DATA[id].name}. ${c.models}. ${SRC[c.src].label}">
+      <span class="brand-name">${DATA[id].name}</span>
+      <span class="brand-info"><span class="brand-models">${c.models}</span>${badge(c.src, c.partial)}</span>
+      <span class="brand-go">${ico.r}</span>
+    </button></li>`;
+  }).join('');
+}
+
+/* шаг 3: замеры */
+function renderMeasure() {
+  const kids = state.cat === 'kids';
+  const B = DATA[state.brand], c = B[state.cat];
+  $('#measure-eyebrow').textContent = B.name + ' · ' + CATS[state.cat].name;
+  $('#measure-lead').textContent = kids
+    ? 'Для детских велосипедов подбираем диаметр колёс по росту ребёнка. Длина ноги проверяет выбор.'
+    : 'Достаточно роста. Длина шага необязательна, но помогает, если вы окажетесь между двумя размерами.';
+  $('#h-lab').textContent = kids ? 'Рост ребёнка' : 'Рост';
+  const rg = $('#h-range');
+  const lim = kids ? LIMITS.kids : LIMITS.adult;
+  rg.min = kids ? 80 : 140; rg.max = kids ? 175 : 210; rg.value = kids ? 120 : 175;
+  const saved = loadSaved();
+  if (state.h == null && saved.h && saved.h >= lim[0] && saved.h <= lim[1] && !kids) { state.h = saved.h; state.ins = saved.ins || null; }
+  $('#h').value = state.h != null ? fmt(state.h) : '';
+  $('#ins').value = state.ins != null ? fmt(state.ins) : '';
+  $('#h').placeholder = kids ? '120' : '175';
+  $('#ins').placeholder = kids ? '55' : '81';
+  if (state.h != null) rg.value = state.h;
+  $('#h-msg').textContent = ''; $('#ins-msg').textContent = '';
+  $('#h-num').classList.remove('err'); $('#ins-num').classList.remove('err');
+
+  const vf = $('#variant-field');
+  if (c.variants) {
+    vf.hidden = false;
+    $('#variant-seg').innerHTML = c.variants.map((v, i) => `<button type="button" data-variant="${i}" aria-pressed="${i === state.variant}">${v.name}</button>`).join('');
+  } else { vf.hidden = true; }
+  const notes = [c.note, B.tip && c.src === 'approx' ? B.tip : null].filter(Boolean);
+  $('#data-note').textContent = notes.join(' ');
+}
+
+function validate() {
+  const kids = state.cat === 'kids';
+  const lim = kids ? LIMITS.kids : LIMITS.adult;
+  const hv = parseNum($('#h').value), iv = parseNum($('#ins').value);
+  let ok = true;
+  const setErr = (id, msg) => { $('#' + id + '-msg').textContent = msg; $('#' + id + '-num').classList.toggle('err', !!msg); $('#' + id).setAttribute('aria-invalid', msg ? 'true' : 'false'); if (msg) ok = false; };
+  if (hv == null) setErr('h', 'Введите рост в сантиметрах.');
+  else if (Number.isNaN(hv)) setErr('h', 'Укажите рост числом, например ' + (kids ? '120' : '175') + '.');
+  else if (hv < lim[0] || hv > lim[1]) setErr('h', (kids ? 'Для детских велосипедов рост от ' : 'Рост должен быть от ') + lim[0] + ' до ' + lim[1] + ' см.');
+  else setErr('h', '');
+  if (iv == null) setErr('ins', '');
+  else if (Number.isNaN(iv)) setErr('ins', 'Укажите шаг числом, например ' + (kids ? '55' : '81') + '.');
+  else if (iv < LIMITS.inseam[0] || iv > LIMITS.inseam[1]) setErr('ins', 'Шаг должен быть от ' + LIMITS.inseam[0] + ' до ' + LIMITS.inseam[1] + ' см.');
+  else if (hv != null && !Number.isNaN(hv) && iv >= hv) setErr('ins', 'Шаг не может быть больше роста. Проверьте замер.');
+  else setErr('ins', '');
+  if (!ok) { const bad = $('#h-num.err') ? $('#h') : $('#ins'); bad.focus(); return null; }
+  return { h: hv, ins: iv };
+}
+
+/* шаг 4: расчёт и результат */
+const STEPS_TXT = ['Сверяем рост с таблицей {b}…', 'Учитываем длину ноги…', 'Проверяем соседние размеры…'];
+function runCalc() {
+  state.step = 'load';
+  go('load', { noFocus: true });
+  const t = $('#ld-text');
+  const brand = DATA[state.brand].name;
+  const pick = i => STEPS_TXT[i].replace('{b}', brand);
+  t.textContent = pick(0);
+  const total = reduceMotion ? 250 : 1500;
+  if (!reduceMotion) { setTimeout(() => { t.textContent = pick(1); }, 520); setTimeout(() => { t.textContent = pick(2); }, 1000); }
+  setTimeout(() => { renderResult(); go('result'); say(resultLabel); }, total);
+}
+
+function reasonText(res, kids) {
+  const r = res.ratio ? fmt(Math.round(res.ratio * 1000) / 1000) : '';
+  switch (res.reason) {
+    case 'inseam-table': return kids ? 'длина ноги ребёнка по таблице подходит только к этому размеру колёс' : 'ваша длина шага по таблице бренда подходит только к нему';
+    case 'legs-long': return 'ноги у вас длинные относительно роста (шаг к росту ' + r + '), а в спорных случаях длинным ногам подходит меньший размер';
+    case 'legs-short': return 'ноги у вас короче среднего относительно роста (шаг к росту ' + r + '), а в спорных случаях коротким ногам подходит больший размер';
+    default: return 'ваш рост ближе к середине его диапазона';
+  }
+}
+function roleText(i, n, kids) {
+  if (i === 0) return kids ? 'Меньшие колёса: проще держать равновесие и доставать ногами до земли, легче управлять.' : 'Компактнее и манёвреннее: собранная посадка, быстрая реакция на руль, но меньше места для вытянутой позы.';
+  if (i === n - 1) return kids ? 'Большие колёса: прослужат дольше, но только если ребёнок уверенно достаёт до земли и справляется с тормозами.' : 'Более вытянутая и устойчивая посадка: больше места по длине рамы, стабильнее на скорости и спусках, но менее подвижно.';
+  return 'Промежуточный вариант между соседними размерами.';
+}
+
+function ladderHTML(sizes, res, h, kids) {
+  const all = sizes.map(s => [s.hMin, s.hMax]).flat().concat([h]);
+  const min = Math.floor((Math.min(...all) - 3) / 5) * 5, max = Math.ceil((Math.max(...all) + 3) / 5) * 5;
+  const p = x => (x - min) / (max - min);
+  const alt = new Set(res.alts.map(a => a.size));
+  const rows = sizes.map((s, i) => {
+    const cls = s === res.size ? 'pick' : alt.has(s) ? 'alt' : '';
+    const ap = statusOf(s, DATA[state.brand][state.cat]) === 'approx' ? ' approx' : '';
+    return `<div class="lrow ${cls}${ap}"><span class="llab">${sizeShort(s)}</span>
+      <span class="ltrack"><span class="lbar" style="--i:${i};left:${(p(s.hMin) * 100).toFixed(2)}%;width:${((p(s.hMax) - p(s.hMin)) * 100).toFixed(2)}%">${s.hMin}–${s.hMax}</span></span></div>`;
+  }).join('');
+  let ticks = '';
+  for (let v = Math.ceil(min / 10) * 10; v <= max; v += 10) ticks += `<span style="left:${(p(v) * 100).toFixed(2)}%">${v}</span>`;
+  const pm = Math.max(0, Math.min(1, p(h)));
+  const hasV = sizes.some(s => s.v);
+  return `<div class="ladder" role="img" aria-label="Диапазоны роста по размерам. Ваш рост ${fmt(h)} см">${rows}
+    <div class="lmark" style="--p:${pm.toFixed(4)}"><span>${fmt(h)}</span></div>
+    <div class="lax">${ticks}</div></div>
+    <p class="hint" style="margin-top:.4rem">Диапазоны роста в сантиметрах. Светлая полоса: ваш размер, серая: соседние, штриховка: оценочные границы.${hasV ? ' R: Regular, L: Large.' : ''}</p>`;
+}
+
+function diagramHTML(res, kids) {
+  const s = res.size;
+  const g = geomForSize(state.cat, s, s.w);
+  const out = bikeSVG(g, { spin: false, label: 'Схема рамы размера ' + sizeText(s) });
+  const [vx, vy, vw, vh] = out.vb;
+  let dims = '', labels = '';
+  const pc = (x, y) => `left:${(((x - vx) / vw) * 100).toFixed(2)}%;top:${(((y - vy) / vh) * 100).toFixed(2)}%`;
+  if (!kids && s.stack && s.reach) {
+    const Hx = g.H.x, Hy = g.H.y;
+    dims = `<svg class="dims" viewBox="${out.vb.join(' ')}" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path class="dim-l" d="M0 0V${Hy.toFixed(2)}H${Hx.toFixed(2)}"/></svg>`;
+    labels = `<span class="dim-t" style="${pc(-1, Hy / 2)}">stack ${s.stack} мм</span><span class="dim-t" style="${pc(Hx / 2, Hy)}">reach ${s.reach} мм</span>`;
+  } else if (kids) {
+    const W = g.F;
+    labels = `<span class="dim-t" style="${pc(W.x, W.y)}">⌀ ${Math.round(s.w * 2.54)} см</span>`;
+  }
+  const cap = (!kids && s.stack && s.reach)
+    ? 'Схема показывает, как размер задаёт посадку: stack и reach взяты из таблицы бренда, остальное нарисовано приблизительно.'
+    : kids ? 'Колёса нарисованы в реальном масштабе относительно друг друга: диаметр выбранного размера показан в сантиметрах.'
+      : 'Stack и reach для этого размера в источнике не указаны, поэтому пропорции схемы приблизительные.';
+  return `<figure class="diagram"><div class="stage">${out.svg}${dims}${labels}</div><figcaption>${cap}</figcaption></figure>`;
+}
+
+function contactHTML(kids, B, cat, h, ins, s, res) {
+  const between = res.kind === 'between' ? ' (между ' + (n => n.length > 1 ? n.slice(0, -1).join(', ') + ' и ' + n[n.length - 1] : n[0])(res.cands.map(sizeText)) + ')' : '';
+  const msg = 'Здравствуйте! Подбираю размер велосипеда. Бренд: ' + B.name + ', категория: ' + CATS[cat].name.toLowerCase() +
+    ', рост ' + fmt(h) + ' см' + (ins ? ', шаг ' + fmt(ins) + ' см' : '') + '. По расчёту на сайте подходит ' +
+    (kids ? 'колёса ' : 'размер ') + sizeText(s) + between + '. Подскажите, пожалуйста, как проверить посадку?';
+  return `<div class="contact">
+    <div class="contact-text"><h4>Проверьте посадку со специалистом</h4>
+      <p>Отправьте результат специалисту в WhatsApp. Он поможет примерить велосипед и подтвердит размер. В чате уже будет готовое сообщение с вашими данными.</p></div>
+    <div class="contact-act">
+      <a class="go wa" href="${waLink(msg)}" target="_blank" rel="noopener"><span>Написать в WhatsApp</span>${ico.r}</a>
+      <p class="contact-num"><span class="mono" id="wa-num">${CONTACT.show}</span><button class="ghost copy" type="button" data-copy="${CONTACT.copy}">Скопировать номер</button></p>
+    </div></div>`;
+}
+
+function renderResult() {
+  const { cat, brand, variant, h, ins } = state;
+  const kids = cat === 'kids', B = DATA[brand], c = B[cat];
+  const sizes = listFor(brand, cat, variant);
+  const res = pickSize(sizes, h, ins, { useRatio: !kids });
+  const s = res.size, st = statusOf(s, c);
+  const variantName = c.variants ? c.variants[variant].name : '';
+  resultLabel = sizeText(s) + ' · ' + B.name;
+
+  /* заголовок и крупный размер */
+  const big = Array.from(s.l).map((ch, i) => `<span style="--i:${i}">${ch}</span>`).join('');
+  const sub = [];
+  if (kids) sub.push('диаметр колёс <b>≈ ' + Math.round(s.w * 2.54) + ' см</b>');
+  else if (s.sub) sub.push('<b>' + s.sub + '</b>');
+  if (s.v) sub.push('вариант <b>' + s.v + '</b>');
+  sub.push('рост <b>' + fmt(h) + ' см</b>' + (ins ? ', шаг <b>' + fmt(ins) + ' см</b>' : ''));
+
+  /* пояснения по типу результата */
+  let callout = '';
+  const lt = legsKind(res.ratio);
+  if (res.kind === 'between') {
+    const cands = res.cands.slice().sort((a, b) => sizes.indexOf(a) - sizes.indexOf(b));
+    const names = cands.map(sizeText);
+    callout = `<div class="callout"><h4>Вы между размерами ${names.slice(0, -1).join(', ')} и ${names[names.length - 1]}</h4>
+      <p>Мы выбрали <strong>${sizeText(s)}</strong>: ${reasonText(res, kids)}. Меньший размер подвижнее и манёвреннее, больший даёт более вытянутую и устойчивую посадку. Выбирайте под свой стиль катания.</p></div>`;
+  } else if (res.kind === 'below') {
+    callout = `<div class="callout warn"><h4>Рост ниже диапазона ${B.name}</h4>
+      <p>${kids ? 'Самый маленький детский размер у ' + B.name + ' (' + s.l + ') рассчитан на рост от ' + s.hMin + ' см, ребёнок ниже на ' + fmt(res.gap) + ' см. Для такого роста лучше подойдёт беговел или модель другого бренда с колёсами меньшего диаметра.'
+        : 'Самый маленький размер ' + s.l + ' рассчитан на рост от ' + s.hMin + ' см, вы ниже на ' + fmt(res.gap) + ' см. Рама может оказаться великоватой: обязательно проверьте посадку на месте.'}</p></div>`;
+  } else if (res.kind === 'above') {
+    callout = `<div class="callout warn"><h4>Рост выше диапазона ${B.name}</h4>
+      <p>${kids ? 'Самый большой детский размер (' + sizeText(s) + ') рассчитан на рост до ' + s.hMax + ' см, вы выше на ' + fmt(res.gap) + ' см. Скорее всего, уже подойдёт взрослая рама.'
+        : 'Самый большой размер ' + s.l + ' рассчитан на рост до ' + s.hMax + ' см, вы выше на ' + fmt(res.gap) + ' см. Уточните у бренда или дилера, есть ли размер больше, либо рассмотрите индивидуальную посадку.'}</p>
+      ${kids ? '<div class="actions"><button class="ghost" type="button" data-act="adult">Подобрать взрослый размер</button></div>' : ''}</div>`;
+  } else if (res.kind === 'gap') {
+    callout = `<div class="callout warn"><h4>Рост между диапазонами таблицы</h4><p>В таблице бренда рост ${fmt(h)} см не попадает ни в один диапазон. Показан ближайший размер, проверьте его на месте.</p></div>`;
+  }
+  if (ins && !inseamPlausible(h, ins)) {
+    callout += `<div class="callout warn"><h4>Проверьте длину шага</h4><p>Шаг ${fmt(ins)} см при росте ${fmt(h)} см встречается редко (шаг к росту ${fmt(Math.round(ins / h * 1000) / 1000)}). Возможно, замер неточный: на выбор размера это не повлияло, если рост попал в один диапазон.</p></div>`;
+  }
+
+  /* сравнение соседних размеров */
+  let pairs = '';
+  if (res.kind === 'between') {
+    const cands = res.cands.slice().sort((a, b) => sizes.indexOf(a) - sizes.indexOf(b));
+    pairs = `<div><h4 class="blk-title"><span>Если сомневаетесь</span><span>${cands.length} варианта</span></h4><div class="pair">` + cands.map((x, i) => {
+      const diff = x !== s ? geomDiff(s, x) : '';
+      return `<div class="${x === s ? 'is-pick' : ''}">${x === s ? '<span class="tag">Выбрано для вас</span>' : ''}
+        <span class="pk">${sizeText(x)}</span><span class="role">рост ${bandOf(x)} см</span>
+        <p>${roleText(i, cands.length, kids)}</p>${diff ? '<span class="diff">Относительно ' + sizeText(s) + ': ' + diff + '</span>' : ''}</div>`;
+    }).join('') + '</div>' + (c.tip ? '<p class="hint" style="margin-top:.9rem">' + c.tip + '</p>' : '') + '</div>';
+  }
+
+  /* таблица характеристик */
+  const rows = [];
+  rows.push(['Размер', sizeText(s) + (s.sub && !kids ? ' <small>' + s.sub + '</small>' : '')]);
+  rows.push(['Диапазон роста', bandOf(s) + ' см' + (statusOf(s, c) === 'approx' ? ' <small>оценка</small>' : '')]);
+  if (s.inMin != null) {
+    const okIn = ins ? (ins >= s.inMin && ins <= s.inMax ? ' ✓' : ' (ваш шаг вне диапазона)') : '';
+    rows.push(['Длина шага по таблице', s.inMin + '–' + s.inMax + ' см' + okIn]);
+  }
+  if (kids) rows.push(['Диаметр колёс', s.w + '″ <small>≈ ' + Math.round(s.w * 2.54) + ' см</small>']);
+  else rows.push(['Колёса', WHEEL_TXT[cat] + ' <small>зависит от модели</small>']);
+  if (s.reach) rows.push(['Reach', s.reach + ' мм']);
+  if (s.stack) rows.push(['Stack', s.stack + ' мм']);
+  if (s.stl) rows.push(['Подседельная труба', s.stl + ' мм']);
+  if (s.tt) rows.push(['Верхняя труба (горизонталь)', s.tt + ' мм']);
+  if (!kids && !s.reach && !s.stl && !s.tt) rows.push(['Геометрия рамы', 'нет в источнике', true]);
+  if (variantName) rows.push(['Серия', variantName]);
+  if (ins && !kids) {
+    rows.push(['Ориентир высоты седла', '≈ ' + fmt(saddleRef(ins)) + ' см <small>от оси каретки до верха седла</small>']);
+  }
+  if (res.ratio) {
+    const lk = { long: 'длиннее среднего', short: 'короче среднего', avg: 'средние' }[lt];
+    rows.push(['Пропорции ног', lk + ' <small>шаг / рост = ' + fmt(Math.round(res.ratio * 1000) / 1000) + '</small>']);
+  }
+  rows.push(['Источник данных', badge(st, false)]);
+  const spec = rows.map(r => `<div class="${r[2] ? 'na' : ''}"><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
+
+  /* текстовое объяснение */
+  let why = `<p>Для ${B.name} (${c.models}) размер <strong>${sizeText(s)}</strong> рассчитан на рост ${bandOf(s)} см.`;
+  if (res.kind === 'exact') why += ` Ваш рост ${fmt(h)} см попадает ровно в этот диапазон, поэтому другие размеры не подходят.`;
+  else if (res.kind === 'between') why += ` Ваш рост ${fmt(h)} см попадает в диапазоны нескольких размеров, поэтому это выбор между ними.`;
+  why += '</p>';
+  if (ins && res.kind === 'exact') why += `<p>Длина шага ${fmt(ins)} см на выбор размера не повлияла. Она нужна для настройки седла${lt === 'long' ? ': у вас длинные ноги, седло, скорее всего, придётся поднимать выше среднего.' : lt === 'short' ? ': у вас ноги короче среднего, учтите это при выборе подседельного штыря.' : '.'}</p>`;
+  if (kids) why += '<p><strong>Проверка на месте:</strong> сидя в седле, ребёнок должен касаться земли хотя бы носками, а над рамой стоять с небольшим запасом. Не берите велосипед «на вырост»: слишком большой тяжелее в управлении и опаснее.</p>';
+
+  /* сравнение брендов */
+  const cmp = compareBrands(cat, variant, h, ins).map(x => {
+    const sx = x.res.size, stx = statusOf(sx, x.cat);
+    const alts = x.res.kind === 'between' ? ' <span class="muted mono" style="font-size:.78rem">/ ' + x.res.alts.map(a => sizeText(a.size)).join(', ') + '</span>' : '';
+    const flag = x.res.kind === 'below' ? ' <span class="muted" style="font-size:.78rem">ниже диапазона</span>' : x.res.kind === 'above' ? ' <span class="muted" style="font-size:.78rem">выше диапазона</span>' : '';
+    return `<tr class="${x.id === brand ? 'me' : ''}"><th scope="row" style="background:none;color:var(--bone);font:500 .9rem var(--f-text);text-transform:none;letter-spacing:0">${x.name}</th>
+      <td class="sz">${sizeText(sx)}${alts}${flag}</td><td class="tnum">${bandOf(sx)} см</td><td>${badge(stx, false)}</td></tr>`;
+  }).join('');
+
+  /* предупреждения */
+  const dataNotes = [];
+  if (B.tip && c.src === 'approx') dataNotes.push(B.tip);
+  if (c.note) dataNotes.push(c.note);
+  if (s.note) dataNotes.push(s.note);
+  const approxWarn = st === 'approx' ? `<p><strong>Данные приблизительные.</strong> Для этого размера нет официальной таблицы или граница оценена. Сверьтесь с таблицей производителя до покупки.</p>` : '';
+
+  $('#result').innerHTML = `
+    <div class="res-top">
+      <div>
+        <div class="res-kicker"><span class="eyebrow">${B.name} · ${CATS[cat].name}${variantName ? ' · ' + variantName : ''}</span>${badge(st, false)}</div>
+        <h3 class="res-title" id="res-h" tabindex="-1" style="outline:none">Ваша идеальная <b>посадка</b></h3>
+      </div>
+      <div class="res-size"><span class="big" aria-label="Размер ${sizeText(s)}">${big}</span><span class="big-sub">${sub.map(x => '<span>' + x + '</span>').join('')}</span></div>
+    </div>
+    ${callout}
+    <div class="res-grid">
+      <div class="col">
+        <div><h4 class="blk-title"><span>Диапазоны роста ${B.name}</span><span>${CATS[cat].name}</span></h4>${ladderHTML(sizes, res, h, kids)}</div>
+        ${diagramHTML(res, kids)}
+      </div>
+      <div class="col">
+        <div><h4 class="blk-title"><span>Параметры</span></h4><dl class="spec">${spec}</dl></div>
+        <div><h4 class="blk-title"><span>Почему этот размер</span></h4><div class="prose">${why}</div></div>
+      </div>
+    </div>
+    ${pairs}
+    <div><h4 class="blk-title"><span>Тот же рост у других брендов</span><span>${fmt(h)} см</span></h4>
+      <p class="muted" style="margin-bottom:1rem;max-width:64ch">Один и тот же рост даёт разные размеры у разных производителей. Так выглядит ваш рост в таблицах всех четырёх брендов${c.variants ? ' (для Cannondale: ' + c.variants[variant].name + ')' : ''}.</p>
+      <div class="tbl-wrap"><table><thead><tr><th scope="col">Бренд</th><th scope="col">Размер</th><th scope="col">Рост по таблице</th><th scope="col">Данные</th></tr></thead><tbody>${cmp}</tbody></table></div></div>
+    <div class="disclaimer">
+      <p><strong>Это ориентировочный расчёт.</strong> Пропорции тела, гибкость и стиль катания у всех разные, а производители могут обновлять таблицы. Для точной посадки рекомендуем профессиональный bike fit или примерку велосипеда.</p>
+      ${approxWarn}${dataNotes.map(n => '<p>' + n + '</p>').join('')}
+    </div>
+    ${contactHTML(kids, B, cat, h, ins, s, res)}
+    <div class="actions">
+      <button class="go" type="button" data-go="measure">Изменить рост и шаг</button>
+      <button class="ghost" type="button" data-go="brand">Другой бренд</button>
+      <button class="ghost" type="button" data-go="cat">Другая категория</button>
+    </div>`;
+}
+
+/* ---------- события ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, a');
+  if (!t) return;
+  /* якоря внутри страницы: идём скриптом, чтобы «Наверх» и меню работали и во встроенном окне */
+  const href = t.tagName === 'A' ? t.getAttribute('href') : null;
+  if (href && href.charAt(0) === '#' && href.length > 1) {
+    e.preventDefault();
+    const beh = reduceMotion ? 'auto' : 'smooth';
+    if (href === '#top') window.scrollTo({ top: 0, behavior: beh });
+    else { const target = document.getElementById(href.slice(1)); if (target) target.scrollIntoView({ behavior: beh, block: 'start' }); }
+    return;
+  }
+  if (t.dataset.copy) {
+    const label = t.textContent;
+    const done = ok => { t.textContent = ok ? 'Номер скопирован' : 'Выделен, скопируйте вручную'; setTimeout(() => { t.textContent = label; }, 2400); };
+    const pick = () => { const n = $('#wa-num'); if (!n) return; const r = document.createRange(); r.selectNodeContents(n); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.dataset.copy).then(() => done(true), () => { pick(); done(false); });
+    else { pick(); done(false); }
+    return;
+  }
+  if (t.dataset.cat) { state.cat = t.dataset.cat; state.variant = 0; if (state.cat === 'kids') { state.h = null; state.ins = null; } renderBrands(); go('brand'); return; }
+  if (t.dataset.brand) { state.brand = t.dataset.brand; renderMeasure(); go('measure'); return; }
+  if (t.dataset.variant != null) { state.variant = Number(t.dataset.variant); $$('#variant-seg button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.variant) === state.variant))); return; }
+  if (t.dataset.go) {
+    const k = t.dataset.go;
+    if (k === 'cat') { renderCats(); go('cat'); }
+    else if (k === 'brand') { renderBrands(); go('brand'); }
+    else if (k === 'measure') { renderMeasure(); go('measure'); }
+    return;
+  }
+  if (t.dataset.act === 'adult') { state.cat = null; state.h = null; state.ins = null; go('cat'); return; }
+  if (t.dataset.nudge) {
+    const inp = $('#' + t.dataset.nudge);
+    const kids = state.cat === 'kids';
+    let v = parseNum(inp.value);
+    if (v == null || Number.isNaN(v)) v = t.dataset.nudge === 'h' ? (kids ? 120 : 175) : (kids ? 55 : 81);
+    else v = Math.round((v + Number(t.dataset.d)) * 10) / 10;
+    inp.value = fmt(v);
+    if (t.dataset.nudge === 'h') $('#h-range').value = v;
+    return;
+  }
+});
+
+$('#h-range').addEventListener('input', e => { $('#h').value = e.target.value; });
+$('#h').addEventListener('input', e => { const v = parseNum(e.target.value); if (v && !Number.isNaN(v)) $('#h-range').value = v; });
+$('#form').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = validate();
+  if (!v) return;
+  state.h = v.h; state.ins = v.ins; save();
+  runCalc();
+});
+
+/* ---------- блок «один рост, четыре таблицы» ---------- */
+function renderDemo() {
+  const h = Number($('#demo-h').value);
+  $('#demo-val').textContent = h;
+  $('#demo-list').innerHTML = compareBrands('road', 0, h, null).map(x => {
+    const s = x.res.size, ap = statusOf(s, x.cat) === 'approx';
+    const alt = x.res.kind === 'between' ? ' / ' + x.res.alts.map(a => a.size.l).join(', ') : x.res.kind === 'below' || x.res.kind === 'above' ? '*' : '';
+    return `<li><span class="bn">${x.name}</span><span class="sv">${s.l}${alt}${ap ? '<small>приблизительно</small>' : ''}</span></li>`;
+  }).join('');
+}
+$('#demo-h').addEventListener('input', renderDemo);
+
+function renderSources() {
+  const rows = [];
+  BRAND_ORDER.forEach(id => ['road', 'gravel', 'mtb', 'kids'].forEach(cat => {
+    const c = DATA[id][cat];
+    rows.push(`<tr><td>${DATA[id].name}</td><td>${CATS[cat].name}</td><td>${badge(c.src, c.partial)}</td><td class="muted">${SOURCES[id][cat]}</td></tr>`);
+  }));
+  $('#src-body').innerHTML = rows.join('');
+}
+
+/* ---------- шапка, слова заголовка, появление при прокрутке ---------- */
+function splitHeadline() {
+  let i = 0;
+  $$('#h1 .l').forEach(line => {
+    const words = line.textContent.trim().split(/\s+/);
+    line.setAttribute('aria-label', line.textContent.trim());
+    line.innerHTML = words.map(w => `<span class="w" aria-hidden="true"><i style="--i:${i++}">${w}</i></span>`).join(' ');
+  });
+}
+
+function initReveal() {
+  const els = $$('[data-rv]');
+  if (reduceMotion || !('IntersectionObserver' in window)) return;
+  const vh = window.innerHeight;
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) { en.target.classList.remove('pre'); io.unobserve(en.target); } });
+  }, { threshold: .1, rootMargin: '0px 0px -6% 0px' });
+  els.forEach(el => {
+    if (el.getBoundingClientRect().top > vh) {
+      el.classList.add('rv', 'pre');
+      el.style.setProperty('--d', (el.dataset.d || 0) + 'ms');
+      io.observe(el);
+    }
+  });
+}
+
+function initHeader() {
+  const top = $('#top');
+  const onScroll = () => top.classList.toggle('is-solid', window.scrollY > 40);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+}
+
+/* ---------- сцена героя: хребты с параллаксом, дорога, пыль ---------- */
+function initScene() {
+  const cv = $('#scene'), hero = $('#hero'), ctx = cv.getContext('2d');
+  const copy = $('#heroCopy');
+  if (!ctx) return;
+  let W = 0, H = 0, G = 74, gY = 0, P = 1600, layers = [], dust = [], stars = [], streaks = [], sky, ground;
+  let running = false, visible = true, last = 0, time = 0;
+
+  const rng = seed => { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
+  const noise = (x, per, ph) => {
+    let v = 0, a = 1, tot = 0;
+    [1, 2, 3, 5, 9].forEach((k, i) => { v += a * Math.sin(2 * Math.PI * k * x / per + ph[i]); tot += a; a *= .55; });
+    return Math.pow((v / tot + 1) / 2, 1.5);
+  };
+
+  function build() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const r = hero.getBoundingClientRect();
+    W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    G = parseFloat(getComputedStyle(hero).getPropertyValue('--ground')) || 74;
+    gY = H - G;
+    P = Math.max(W * 1.5, 1400);
+    const defs = [
+      { h0: .26, amp: .5, speed: 5, f: .26, c1: '#1a1e23', c2: '#101316', rim: .12, seed: 3 },
+      { h0: .16, amp: .42, speed: 12, f: .18, c1: '#13161a', c2: '#0c0e10', rim: .08, seed: 9 },
+      { h0: .08, amp: .3, speed: 26, f: .1, c1: '#0d0f12', c2: '#08090b', rim: .05, seed: 15 },
+      { h0: .02, amp: .16, speed: 54, f: .04, c1: '#090a0c', c2: '#060708', rim: 0, seed: 21 }
+    ];
+    const hSpan = Math.min(gY * .78, 520);
+    layers = defs.map(d => {
+      const rnd = rng(d.seed * 977), ph = [0, 1, 2, 3, 4].map(() => rnd() * 6.28);
+      const n = Math.ceil(P / 2);
+      const ys = new Float32Array(n);
+      for (let i = 0; i < n; i++) ys[i] = gY - d.h0 * hSpan - noise(i * 2, P, ph) * d.amp * hSpan;
+      const g = ctx.createLinearGradient(0, gY - (d.h0 + d.amp) * hSpan, 0, gY);
+      g.addColorStop(0, d.c1); g.addColorStop(1, d.c2);
+      return Object.assign({ ys, n, fill: g }, d);
+    });
+    sky = ctx.createLinearGradient(0, 0, 0, gY);
+    sky.addColorStop(0, '#050607'); sky.addColorStop(.62, '#0b0d10'); sky.addColorStop(1, '#171b20');
+    ground = ctx.createLinearGradient(0, gY, 0, H);
+    ground.addColorStop(0, '#0c0e10'); ground.addColorStop(1, '#050607');
+    const rs = rng(55);
+    stars = Array.from({ length: Math.round(W / 24) }, () => ({ x: rs() * W, y: rs() * gY * .55, a: .25 + rs() * .5, p: rs() * 6 }));
+    dust = Array.from({ length: Math.round(W / 40) }, () => ({ x: rs() * W, y: rs() * gY, s: .5 + rs() * 1.4, v: 4 + rs() * 12, a: .08 + rs() * .22 }));
+    streaks = Array.from({ length: 6 }, () => ({ x: rs() * W, y: gY * (.62 + rs() * .34), l: 90 + rs() * 190, v: 520 + rs() * 420, a: .05 + rs() * .09 }));
+  }
+
+  function frame(t) {
+    const sy = Math.min(window.scrollY, H);
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, gY + 1);
+    /* свечение у горизонта и лунный диск */
+    const gx = W * .72, gy = gY * .86;
+    const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, Math.max(W, 700) * .55);
+    glow.addColorStop(0, 'rgba(214,220,228,.18)'); glow.addColorStop(.4, 'rgba(160,172,186,.06)'); glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, gY);
+    const mr = Math.min(W, 900) * .07;
+    ctx.beginPath(); ctx.arc(W * .8, gY * .3 - sy * .08, mr, 0, 6.2832);
+    ctx.fillStyle = 'rgba(236,235,231,.05)'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(236,235,231,.14)'; ctx.stroke();
+    stars.forEach(s => {
+      const a = s.a * (.6 + .4 * Math.sin(t * .0009 + s.p));
+      ctx.fillStyle = 'rgba(236,235,231,' + a.toFixed(3) + ')'; ctx.fillRect(s.x, s.y + sy * .12, 1.2, 1.2);
+    });
+    /* хребты */
+    layers.forEach(L => {
+      const off = (t * .001 * L.speed) % P;
+      const dy = sy * L.f;
+      ctx.beginPath(); ctx.moveTo(-2, gY + 2);
+      for (let x = -2; x <= W + 2; x += 2) ctx.lineTo(x, L.ys[Math.floor(((x + off) % P) / 2) % L.n] + dy);
+      ctx.lineTo(W + 2, gY + 2); ctx.closePath();
+      ctx.fillStyle = L.fill; ctx.fill();
+      if (L.rim) {
+        ctx.beginPath();
+        for (let x = -2; x <= W + 2; x += 2) { const y = L.ys[Math.floor(((x + off) % P) / 2) % L.n] + dy; if (x === -2) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+        ctx.strokeStyle = 'rgba(236,235,231,' + L.rim + ')'; ctx.lineWidth = 1; ctx.stroke();
+      }
+    });
+    /* пыль в воздухе */
+    dust.forEach(d => {
+      d.x -= d.v * (last ? Math.min(t - last, 50) : 16) * .001;
+      if (d.x < -3) { d.x = W + 3; }
+      ctx.fillStyle = 'rgba(236,235,231,' + d.a + ')'; ctx.fillRect(d.x, d.y + sy * .06, d.s, d.s);
+    });
+    /* дорога */
+    ctx.fillStyle = ground; ctx.fillRect(0, gY, W, G + 1);
+    ctx.fillStyle = 'rgba(236,235,231,.24)'; ctx.fillRect(0, gY, W, 1);
+    ctx.fillStyle = 'rgba(236,235,231,.07)'; ctx.fillRect(0, gY + G * .2, W, 1);
+    const dash = 70, gap = 90, per = dash + gap, doff = (t * .001 * 380) % per;
+    ctx.fillStyle = 'rgba(236,235,231,.42)';
+    for (let x = -per + (per - doff); x < W + per; x += per) ctx.fillRect(x, gY + G * .56, dash, 3);
+    /* световые штрихи скорости */
+    streaks.forEach(s => {
+      s.x -= s.v * (last ? Math.min(t - last, 50) : 16) * .001;
+      if (s.x + s.l < 0) { s.x = W + Math.random() * W * .4; }
+      const lg = ctx.createLinearGradient(s.x, 0, s.x + s.l, 0);
+      lg.addColorStop(0, 'rgba(236,235,231,0)'); lg.addColorStop(1, 'rgba(236,235,231,' + s.a + ')');
+      ctx.fillStyle = lg; ctx.fillRect(s.x, s.y, s.l, 1);
+    });
+    last = t;
+  }
+
+  function loop(t) {
+    if (!running) return;
+    frame(t);
+    /* параллакс текста */
+    const sy = Math.min(window.scrollY, H);
+    copy.style.transform = 'translate3d(0,' + (-sy * .1).toFixed(1) + 'px,0)';
+    copy.style.opacity = String(Math.max(0, 1 - sy / (H * .85)).toFixed(3));
+    requestAnimationFrame(loop);
+  }
+  function start() { if (running || reduceMotion || !visible || document.hidden) return; running = true; last = 0; requestAnimationFrame(loop); }
+  function stop() { running = false; }
+
+  build(); frame(1800);
+  if ('ResizeObserver' in window) new ResizeObserver(() => { build(); if (!running) frame(1800); }).observe(hero);
+  else window.addEventListener('resize', () => { build(); if (!running) frame(1800); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; visible ? start() : stop(); }).observe(hero);
+  document.addEventListener('visibilitychange', () => { document.hidden ? stop() : start(); });
+  start();
+}
+
+function initGrain() {
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = 140;
+    const x = c.getContext('2d'), d = x.createImageData(140, 140);
+    for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+    x.putImageData(d, 0, 0);
+    $('#grain').style.backgroundImage = 'url(' + c.toDataURL('image/png') + ')';
+  } catch (e) { /* без зерна тоже красиво */ }
+}
+
+function initVideo() {
+  if (!HERO_VIDEO_SRC) return;
+  const v = $('#heroVideo');
+  v.src = HERO_VIDEO_SRC;
+  v.addEventListener('canplay', () => { v.classList.add('is-on'); v.play().catch(() => {}); }, { once: true });
+  v.load();
+}
+
+/* ---------- запуск ---------- */
+splitHeadline();
+const heroGeom = bikeSVG(bikeGeom(PRESET.road), { spin: !reduceMotion, label: 'Шоссейный велосипед' });
+$('#heroBike').innerHTML = heroGeom.svg;
+renderCats(); renderSources(); renderDemo(); renderRail();
+initHeader(); initScene(); initGrain(); initVideo(); initReveal();
+})();
+
+</script>
+</body>
+</html>
